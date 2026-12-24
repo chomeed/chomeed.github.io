@@ -38,6 +38,10 @@
         video.load();
         if (video.hasAttribute('data-autoplay') && !reducedMotion) { video.play().catch(function () {}); }
       });
+      (b.getAttribute('data-notes') || '').split('|').forEach(function (pair) {      // one-line description under each video
+        var k = pair.indexOf('='); if (k < 0) { return; }
+        var el = document.getElementById(pair.slice(0, k)); if (el) { el.textContent = pair.slice(k + 1); }
+      });
       activate(playerButtons.filter(function (o) { return o.getAttribute('data-player') === b.getAttribute('data-player'); }), b);
     });
   });
@@ -59,10 +63,10 @@
     t.addEventListener('click', function () {
       var open = target.hidden;
       target.hidden = !open;
-      var cap = document.getElementById('vinit-caption');
+      var cap = document.getElementById(t.getAttribute('data-caption') || '');
       if (cap) { cap.hidden = !open; }
       t.setAttribute('aria-expanded', open ? 'true' : 'false');
-      t.textContent = open ? 'Hide the full table' : 'Show the full table';
+      t.textContent = open ? (t.getAttribute('data-hide') || 'Hide the table') : (t.getAttribute('data-show') || 'Show the table');
     });
   });
 

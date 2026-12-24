@@ -44,7 +44,7 @@
         Code <em>soon</em>
       </span>
       <a class="btn" href="https://huggingface.co/SRL-shared/dvd" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/></svg>
+        <span class="hf" aria-hidden="true">🤗</span>
         Models
       </a>
     </div>
@@ -88,10 +88,16 @@
     <section id="method">
       <h2 class="section-title">Method</h2>
 
-      <p class="summary-box">
-        <strong>DVD</strong> replaces the Q-function in online policy refinement with two models that are each easier to pretrain:
-        a <strong>dynamics model</strong> that predicts where an action chunk leads, and a <strong>value model</strong> that scores the predicted state.
-      </p>
+      <div class="statement problem">
+        <p><strong>Problem.</strong> Online refinement tries actions close to the base policy's. With sparse rewards, a Q-function gets one outcome
+        per rollout and no label for a nearby action that was never taken. It has to extrapolate, from those few numbers, both where such an action
+        leads and how good that is.</p>
+      </div>
+      <div class="statement approach">
+        <p><strong>Approach.</strong> Split the question in two. A <strong>dynamics model</strong> predicts where an action chunk leads, and learns from every
+        transition. A <strong>value model</strong> scores the predicted state, and starts from task-progress labels on every visited state.
+        The policy follows the gradient of their composition, in place of the gradient of a Q-function.</p>
+      </div>
 
       <figure class="explainer">
         <video id="explainer-video" class="framed" controls muted playsinline preload="metadata" poster="static/videos/explainer.jpg" width="1280" height="720">
@@ -551,7 +557,7 @@
       </p>
 
       <!-- Q1 -->
-      <h3 class="question"><span class="q-num">1</span>Does DVD refine policies more efficiently than a Direct-Q evaluator?</h3>
+      <h3 class="question"><span class="q-num">1</span>Does DVD improve online sample efficiency over a Direct-Q evaluator?</h3>
 
       <figure>
         <a href="static/images/sim_results.png" target="_blank" rel="noopener" title="Open at full size"><span class="draw" id="draw-sim_results" data-draw="sim_results"><img src="static/images/sim_results.png" width="1663" height="690" alt="Success rate over 600k environment steps for DSRL (top row) and DICE-RL (bottom row) on the four MimicGen tasks and LiftPegUpright. DVD in pink, Direct-Q in blue, base policy dotted."></span></a>
@@ -565,9 +571,9 @@
         On Square-D0, Square-D1 and HammerCleanup-D1, DVD improves refinement under both DICE-RL and DSRL.
         On Square-D0, final success rises from 81.0% to 92.3% with DICE-RL and from 72.1% to 90.1% with DSRL.
         Threading-D0 is the exception: DVD does not outperform Direct-Q there.
+        <button class="toggle" type="button" aria-expanded="false" aria-controls="sim-table" data-caption="sim-caption" data-show="Show the final success rates" data-hide="Hide the final success rates">Show the final success rates</button>
       </p>
-
-      <div class="table-wrap">
+      <div class="table-wrap" id="sim-table" hidden>
         <table class="results">
           <thead>
             <tr><th class="l">Method</th><th class="l">Evaluator</th><th>Square-D0</th><th>Square-D1</th><th>HammerCleanup-D1</th><th>Threading-D0</th><th>LiftPegUpright</th></tr>
@@ -580,8 +586,26 @@
           </tbody>
         </table>
       </div>
-      <p class="caption table-caption">Final success rate (%) at 600k environment steps. The MimicGen columns are means over three seeds. LiftPegUpright is evaluated from in-distribution initial states.</p>
+      <p class="caption table-caption" id="sim-caption" hidden>Final success rate (%) at 600k environment steps. The MimicGen columns are means over three seeds. LiftPegUpright is evaluated from in-distribution initial states.</p>
 
+
+      <!-- Q2 -->
+      <h3 class="question"><span class="q-num">2</span>Does this benefit transfer to real-world manipulation?</h3>
+
+      <figure class="narrow">
+        <span class="draw" id="draw-real_results" data-draw="real_results"><img src="static/images/real_results.png" width="1170" height="635" alt="Moving-average success rate during online refinement on real-world Peg Insertion and USB Hub Insertion, for DICE-RL+DVD, DICE-RL+Q and the base policy."></span>
+        <figcaption>
+          <strong>Online refinement on a real robot.</strong> Trailing 20-episode moving average of the success rate. The dotted line is the base policy.
+        </figcaption>
+      </figure>
+
+      <p class="finding">
+        On USB Hub Insertion, DICE-RL+DVD passes the base policy quickly, stays above DICE-RL+Q for most of the shared 100-episode budget,
+        and reaches about 95% success at the end. On Peg Insertion, the two methods are often comparable, and DICE-RL+DVD ends higher.
+      </p>
+
+      <h4 class="sub">Rollouts</h4>
+      <p class="grid-label">Simulation</p>
       <div class="rollouts">
         <div class="selector" role="tablist" aria-label="Task">
           <button class="chip is-active" data-player="rollout-video" data-base="static/videos/rollout_square_d0" role="tab" aria-selected="true">Square-D0</button>
@@ -602,25 +626,11 @@
         </p>
       </div>
 
-      <!-- Q2 -->
-      <h3 class="question"><span class="q-num">2</span>Does the benefit transfer to the real world?</h3>
-
-      <figure class="narrow">
-        <span class="draw" id="draw-real_results" data-draw="real_results"><img src="static/images/real_results.png" width="1170" height="635" alt="Moving-average success rate during online refinement on real-world Peg Insertion and USB Hub Insertion, for DICE-RL+DVD, DICE-RL+Q and the base policy."></span>
-        <figcaption>
-          <strong>Online refinement on a real robot.</strong> Trailing 20-episode moving average of the success rate. The dotted line is the base policy.
-        </figcaption>
-      </figure>
-
-      <p class="finding">
-        On USB Hub Insertion, DICE-RL+DVD passes the base policy quickly, stays above DICE-RL+Q for most of the shared 100-episode budget,
-        and reaches about 95% success at the end. On Peg Insertion, the two methods are often comparable, and DICE-RL+DVD ends higher.
-      </p>
-
+      <p class="grid-label">Real world</p>
       <div class="rollouts">
         <div class="selector" role="tablist" aria-label="Task">
-          <button class="chip is-active" data-player="real-dvd,real-q" data-base="static/videos/real_peg_dvd,static/videos/real_peg_q" role="tab" aria-selected="true">Peg Insertion</button>
-          <button class="chip" data-player="real-dvd,real-q" data-base="static/videos/real_usb_dvd,static/videos/real_usb_q" role="tab" aria-selected="false">USB Hub Insertion</button>
+          <button class="chip is-active" data-player="real-dvd,real-q" data-base="static/videos/real_peg_dvd,static/videos/real_peg_q" data-notes="real-dvd-note=Picks up the peg and inserts it into the hole.|real-q-note=Brings the peg to the hole but does not insert it." role="tab" aria-selected="true">Peg Insertion</button>
+          <button class="chip" data-player="real-dvd,real-q" data-base="static/videos/real_usb_dvd,static/videos/real_usb_q" data-notes="real-dvd-note=Picks up the USB hub and inserts it.|real-q-note=Fails to pick up the USB hub." role="tab" aria-selected="false">USB Hub Insertion</button>
         </div>
         <div class="clip-pair">
           <figure class="clip">
@@ -629,6 +639,7 @@
               <source src="static/videos/real_peg_dvd.webm" type="video/webm">
               <source src="static/videos/real_peg_dvd.mp4" type="video/mp4">
             </video>
+            <p class="clip-note" id="real-dvd-note">Picks up the peg and inserts it into the hole.</p>
           </figure>
           <figure class="clip">
             <div class="clip-head"><span><span class="dot q"></span>DICE-RL + Direct-Q</span><span class="badge fail">✗ failure</span></div>
@@ -636,6 +647,7 @@
               <source src="static/videos/real_peg_q.webm" type="video/webm">
               <source src="static/videos/real_peg_q.mp4" type="video/mp4">
             </video>
+            <p class="clip-note" id="real-q-note">Brings the peg to the hole but does not insert it.</p>
           </figure>
         </div>
         <p class="caption">
@@ -645,7 +657,7 @@
       </div>
 
       <!-- Q3 -->
-      <h3 class="question"><span class="q-num">3</span>Is DVD more reliable outside the offline data?</h3>
+      <h3 class="question"><span class="q-num">3</span>Does DVD remain more reliable than a Direct-Q evaluator outside the offline data?</h3>
 
       <h4 class="sub">Unseen object positions</h4>
       <p>
@@ -669,9 +681,11 @@
 
       <h4 class="sub">Unseen actions</h4>
       <p>
-        Does each evaluator prefer the actions that actually work? We take a state from a rollout, shift the executed action chunk along one
-        end-effector axis in nine steps, and roll each version out 16 times to get its true success rate. Then we ask both evaluators to score the nine versions.
+        <strong>How do we test whether value estimates generalize to unseen actions?</strong> We take a state from a rollout, shift the executed
+        action chunk along one end-effector axis in nine steps, and roll each version out 16 times to get its true success rate. Both evaluators then
+        score the nine versions, and we check whether they rank them like the true outcomes.
       </p>
+      <p><strong>How do the two evaluators differ on individual sweeps?</strong> Three examples, chosen where the two evaluators disagree.</p>
 
       <div class="rollouts">
         <div class="selector" role="tablist" aria-label="Example">
@@ -686,7 +700,7 @@
         <p class="caption">
           <strong>One ranking test, step by step.</strong> The executed chunk is shifted along one axis, and each version is rolled out 16 times.
           The bars are the true success rate. The scores appear first as the evaluators output them, and are then stretched to [0, 1] within the example,
-          which keeps their order and makes it visible. The three examples are chosen where the two evaluators disagree.
+          which keeps their order and makes it visible.
         </p>
       </div>
 
@@ -713,7 +727,7 @@
       </p>
 
       <!-- Q4 -->
-      <h3 class="question"><span class="q-num">4</span>Does the value initialization matter?</h3>
+      <h3 class="question"><span class="q-num">4</span>Is RoboMeter progress a good starting point for the value model?</h3>
 
       <p>
         We start the value model in three ways and keep everything else fixed: from RoboMeter task progress, from Monte Carlo returns
@@ -726,7 +740,7 @@
       <p class="finding">
         Initializing the value model from RoboMeter progress gives the highest average success, 72.7%,
         against 71.5% for Monte Carlo returns and 68.2% for a random initialization.
-        <button class="toggle" type="button" aria-expanded="false" aria-controls="vinit-table">Show the full table</button>
+        <button class="toggle" type="button" aria-expanded="false" aria-controls="vinit-table" data-caption="vinit-caption" data-show="Show the full table" data-hide="Hide the full table">Show the full table</button>
       </p>
       <div class="table-wrap" id="vinit-table" hidden>
         <table class="results">
@@ -748,7 +762,33 @@
       <p class="caption table-caption" id="vinit-caption" hidden>Final success rate (%) at 600k steps for three initializations of the value model. Mean ± standard deviation over three seeds.</p>
 
       <!-- Q5 -->
-      <h3 class="question"><span class="q-num">5</span>How do chunk length and dynamics-model training matter?</h3>
+      <h3 class="question"><span class="q-num">5</span>Does the gain come from the pretrained vision encoder?</h3>
+
+      <p>
+        To isolate the effect of the pretrained vision encoder, we give Direct-Q the same input as DVD's value model: frozen DINOv2 features
+        with the same attention readout, in place of its IMPALA encoder. We also initialize this Q-function from RoboMeter progress, as we do for the value model.
+      </p>
+      <div class="table-wrap">
+        <table class="results">
+          <thead>
+            <tr><th class="l">Action evaluator</th><th class="l">Input and initialization</th><th>Square-D0</th><th>Square-D1</th></tr>
+          </thead>
+          <tbody>
+            <tr><td rowspan="3" class="l">Direct-Q</td><td class="l">IMPALA, random init</td><td>78.3 <small>± 2.5</small></td><td>39.8 <small>± 2.0</small></td></tr>
+            <tr><td class="l">Frozen DINOv2, random init</td><td>77.0 <small>± 3.0</small></td><td>42.8 <small>± 3.9</small></td></tr>
+            <tr><td class="l">Frozen DINOv2, RoboMeter-progress init</td><td>77.0 <small>± 1.5</small></td><td>43.4 <small>± 1.7</small></td></tr>
+            <tr class="ours group"><td class="l">DVD (ours)</td><td class="l">Frozen DINOv2, RoboMeter-progress init</td><td><b>88.3</b> <small>± 0.6</small></td><td><b>56.4</b> <small>± 1.1</small></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption table-caption">Success rate (%) with DICE-RL, averaged over the evaluations at 200k, 250k and 300k steps. Mean ± standard deviation over three seeds.</p>
+
+      <p class="finding">
+        Even with the same pretrained visual features and the same RoboMeter initialization, Direct-Q does not match DICE-RL+DVD, which reaches 88.3% and 56.4%.
+      </p>
+
+      <!-- Q6 -->
+      <h3 class="question"><span class="q-num">6</span>How do the action-chunk length and the dynamics model affect policy improvement?</h3>
 
       <div class="two-up">
         <figure>

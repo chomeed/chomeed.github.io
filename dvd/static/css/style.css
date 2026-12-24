@@ -116,6 +116,7 @@ a:hover { color: var(--accent-dark); text-decoration: underline; }
 }
 a.btn:hover { background: #2a323d; border-color: #2a323d; color: #ffffff; text-decoration: none; }
 .btn svg { width: 17px; height: 17px; flex: none; }
+.btn .hf { font-size: 1.05rem; line-height: 1; }
 .btn.is-pending { background: transparent; color: var(--text-3); border-color: var(--border-strong); cursor: default; }
 .btn em {
   font-style: normal; font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase;
@@ -171,6 +172,13 @@ p { margin: 0 0 18px; text-wrap: pretty; }
 /* ------------------------- Abstract and method ----------------------- */
 
 .abstract { text-align: justify; hyphens: auto; }
+
+.statement {
+  background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--border-strong);
+  border-radius: 8px; padding: 16px 22px; margin: 0 0 14px; font-size: 1.04rem;
+}
+.statement p { margin: 0; }
+.statement.approach { border-left-color: var(--dvd); margin-bottom: 26px; }
 
 .summary-box {
   background: var(--surface);
@@ -319,12 +327,13 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 .clip-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 720px) { .clip-pair { grid-template-columns: 1fr; } }
 .clip { margin: 0; }
-.clip video { width: 100%; border-radius: 0 0 8px 8px; background: var(--surface); }
+.clip video { width: 100%; border-radius: 0 0 8px 8px; background: var(--surface); display: block; }
 .clip-head {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
   padding: 8px 12px; border: 1px solid var(--border); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--surface);
   font-family: var(--font-display); font-weight: 700; font-size: 0.9rem;
 }
+.clip-note { margin: 7px 2px 0; font-size: 0.9rem; color: var(--text-2); }
 .badge { font-size: 0.78rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
 .badge.ok { color: #17713d; background: #e3f4ea; }
 .badge.fail { color: #b3261e; background: #fbe6e4; }
@@ -393,6 +402,8 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
   color: var(--text-3); text-align: center; margin: 0 0 12px;
 }
 .task-grid + .grid-label { margin-top: 26px; }
+.rollouts + .grid-label { margin-top: 30px; }
+.sub + .grid-label { margin-top: 14px; }
 .task { margin: 0; }
 .task-grid.sim .task { flex: 0 0 calc((100% - 56px) / 5); }
 .task-grid.real .task { flex: 0 0 calc((100% - 56px) / 5 * 1.5); }
