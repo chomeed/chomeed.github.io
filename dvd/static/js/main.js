@@ -169,10 +169,13 @@
   // ---------------------------------------------------------------- small grouped bar charts (preview page)
   // <div class="bars" data-bars='{"max":100,"unit":"%","groups":[...],"series":[{"name":..,"color":..,"values":[...]}]}'>
   each('.bars[data-bars]', function (el) {
+    // Optional: "decimals", "step" (tick spacing), "ref" {value,label} (dotted reference line), "lo"/"hi" per series (error bars),
+    // "seq" (ms between groups: the groups are revealed one after another), "sepLast" (set the last group apart).
     var cfg = JSON.parse(el.getAttribute('data-bars'));
-    var W = 760, H = 330, L = 46, R = 12, T = 22, B = 46, ns = 'http://www.w3.org/2000/svg';
-    var pw = W - L - R, ph = H - T - B, G = cfg.groups.length, S = cfg.series.length;
-    var gw = pw / G, bw = Math.min(46, (gw * 0.74) / S), gap = 2;
+    var W = 760, H = cfg.height || 330, L = 46, R = cfg.ref ? 58 : 12, T = 22, B = 46, ns = 'http://www.w3.org/2000/svg';
+    var pw = W - L - R, ph = H - T - B, G = cfg.groups.length, S = cfg.series.length, dec = cfg.decimals === undefined ? 1 : cfg.decimals;
+    var seq = cfg.seq || 0, gDelay = seq || 90, sDelay = seq ? 140 : 40;
+    var slots = G + (cfg.sepLast ? 0.35 : 0), gw = pw / slots, bw = Math.min(46, (gw * 0.74) / S), gap = 2;
     var svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', cfg.label || 'Bar chart');
     function add(tag, attrs, text) {
@@ -182,20 +185,32 @@
       svg.appendChild(n); return n;
     }
     var y = function (v) { return T + ph * (1 - v / cfg.max); };
-    for (var t = 0; t <= cfg.max; t += cfg.max / 4) {
-      add('line', { x1: L, x2: W - R, y1: y(t), y2: y(t), class: t === 0 ? 'axis' : 'grid' });
-      add('text', { x: L - 8, y: y(t) + 4, class: 'tick', 'text-anchor': 'end' }, String(t));
+    var step = cfg.step || cfg.max / 4;
+    for (var k = 0; k * step <= cfg.max + 1e-9; k++) {
+      var t = k * step;
+      add('line', { x1: L, x2: W - R, y1: y(t), y2: y(t), class: k === 0 ? 'axis' : 'grid' });
+      add('text', { x: L - 8, y: y(t) + 4, class: 'tick', 'text-anchor': 'end' }, cfg.decimals === undefined ? String(t) : t.toFixed(dec));
+    }
+    if (cfg.ref) {
+      add('line', { x1: L, x2: W - R, y1: y(cfg.ref.value), y2: y(cfg.ref.value), class: 'refline' });
+      add('text', { x: W - R + 6, y: y(cfg.ref.value) + 4, class: 'tick', 'text-anchor': 'start' }, cfg.ref.label || '');
     }
     cfg.groups.forEach(function (g, gi) {
-      var x0 = L + gi * gw + (gw - (S * bw + (S - 1) * gap)) / 2;
-      add('text', { x: L + gi * gw + gw / 2, y: H - B + 22, class: 'group', 'text-anchor': 'middle' }, g);
+      var off = (cfg.sepLast && gi === G - 1) ? 0.35 * gw : 0, d0 = gi * gDelay;
+      var x0 = L + off + gi * gw + (gw - (S * bw + (S - 1) * gap)) / 2;
+      if (off) { add('line', { x1: L + gi * gw + off / 2, x2: L + gi * gw + off / 2, y1: T, y2: T + ph, class: 'grid' }); }
+      add('text', { x: L + off + gi * gw + gw / 2, y: H - B + 22, class: 'group' + (seq ? ' value' : '') + (off ? ' strong' : ''), 'text-anchor': 'middle', style: 'transition-delay:' + d0 + 'ms' }, g);
       cfg.series.forEach(function (s, si) {
         var v = s.values[gi]; if (v === null || v === undefined) { return; }
-        var x = x0 + si * (bw + gap), h = Math.max(1, ph * v / cfg.max);
-        var r = add('rect', { x: x, y: y(v), width: bw, height: h, rx: Math.min(4, h / 2), fill: s.color, class: 'bar', style: 'transition-delay:' + (gi * 90 + si * 40) + 'ms' });
-        var tip = document.createElementNS(ns, 'title'); tip.textContent = s.name + ', ' + g + ': ' + v.toFixed(1) + (cfg.unit || ''); r.appendChild(tip);
-        if (h > 6) { add('rect', { x: x, y: T + ph - 4, width: bw, height: 4, fill: s.color, class: 'bar bar-foot', style: 'transition-delay:' + (gi * 90 + si * 40) + 'ms' }); }
-        add('text', { x: x + bw / 2, y: y(v) - 6, class: 'value', 'text-anchor': 'middle', style: 'transition-delay:' + (500 + gi * 90 + si * 40) + 'ms' }, v.toFixed(1));
+        var x = x0 + si * (bw + gap), h = Math.max(1, ph * v / cfg.max), d = d0 + si * sDelay, top = v;
+        var r = add('rect', { x: x, y: y(v), width: bw, height: h, rx: Math.min(4, h / 2), fill: s.color, class: 'bar', style: 'transition-delay:' + d + 'ms' });
+        var tip = document.createElementNS(ns, 'title'); tip.textContent = s.name + ', ' + g + ': ' + v.toFixed(dec) + (cfg.unit || ''); r.appendChild(tip);
+        if (h > 6) { add('rect', { x: x, y: T + ph - 4, width: bw, height: 4, fill: s.color, class: 'bar bar-foot', style: 'transition-delay:' + d + 'ms' }); }
+        if (s.lo && s.hi) {
+          var cx = x + bw / 2; top = s.hi[gi];
+          add('path', { d: 'M' + cx + ' ' + y(s.lo[gi]) + 'V' + y(s.hi[gi]) + 'M' + (cx - 5) + ' ' + y(s.lo[gi]) + 'h10M' + (cx - 5) + ' ' + y(s.hi[gi]) + 'h10', class: 'whisker value', style: 'transition-delay:' + (d + 650) + 'ms' });
+        }
+        add('text', { x: x + bw / 2, y: y(top) - 6, class: 'value', 'text-anchor': 'middle', style: 'transition-delay:' + (500 + d) + 'ms' }, v.toFixed(dec));
       });
     });
     el.appendChild(svg);

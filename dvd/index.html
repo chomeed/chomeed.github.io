@@ -105,9 +105,8 @@
           <source src="static/videos/explainer.mp4" type="video/mp4">
         </video>
         <figcaption>
-          <strong>The idea in 50 seconds.</strong> A state is one dot. A Q-function learns from one outcome per rollout. The dynamics model learns
-          from every transition, and the value model from every state. A new nearby action is unseen by all of them, but a short action moves the
-          state only a little, which is what lets the pair rank nearby actions better than a Q-function in our tests. The chains and the shading are a schematic.
+          <strong>Why the evaluator is split in two.</strong> A Q-function learns from one outcome per rollout, while the dynamics model learns from every transition
+          and the value model from every visited state. The trails and the shading are a schematic.
         </figcaption>
       </figure>
 
@@ -483,10 +482,8 @@
 <!-- method-svg:end -->
         </div>
         <figcaption>
-          <strong>Initialization</strong> (left). Before any online interaction, the value model is distilled from RoboMeter task progress,
-          and the dynamics model is fitted on offline rollouts.
-          <strong>Online RL</strong> (right). The two models take the place of the Q-function of standard RL: the policy is updated through
-          the value of the predicted state, and both models keep learning.
+          <strong>Initialization</strong> (left). The value model is distilled from RoboMeter task progress, and the dynamics model is adapted on offline rollouts.
+          <strong>Online RL</strong> (right). The policy is updated through the value of the predicted state, in place of a Q-function, and both models keep learning.
         </figcaption>
         <p class="hotspot-info" id="method-info" aria-live="polite"><strong>Hover over a part of the figure,</strong> or tap it, to highlight it.</p>
       </figure>
@@ -503,35 +500,35 @@
             <source src="static/videos/task_square_d0.webm" type="video/webm">
             <source src="static/videos/task_square_d0.mp4" type="video/mp4">
           </video>
-          <figcaption>Square-D0<small>MimicGen</small></figcaption>
+          <figcaption>Square-D0<small><a class="ref" href="https://mimicgen.github.io/" target="_blank" rel="noopener">MimicGen</a></small></figcaption>
         </figure>
         <figure class="task">
           <video muted loop playsinline preload="metadata" data-autoplay poster="static/videos/task_square_d1.jpg" width="560" height="560" aria-label="Square-D1">
             <source src="static/videos/task_square_d1.webm" type="video/webm">
             <source src="static/videos/task_square_d1.mp4" type="video/mp4">
           </video>
-          <figcaption>Square-D1<small>MimicGen</small></figcaption>
+          <figcaption>Square-D1<small><a class="ref" href="https://mimicgen.github.io/" target="_blank" rel="noopener">MimicGen</a></small></figcaption>
         </figure>
         <figure class="task">
           <video muted loop playsinline preload="metadata" data-autoplay poster="static/videos/task_hammer_cleanup_d1.jpg" width="560" height="560" aria-label="HammerCleanup-D1">
             <source src="static/videos/task_hammer_cleanup_d1.webm" type="video/webm">
             <source src="static/videos/task_hammer_cleanup_d1.mp4" type="video/mp4">
           </video>
-          <figcaption>HammerCleanup-D1<small>MimicGen</small></figcaption>
+          <figcaption>HammerCleanup-D1<small><a class="ref" href="https://mimicgen.github.io/" target="_blank" rel="noopener">MimicGen</a></small></figcaption>
         </figure>
         <figure class="task">
           <video muted loop playsinline preload="metadata" data-autoplay poster="static/videos/task_threading_d0.jpg" width="560" height="560" aria-label="Threading-D0">
             <source src="static/videos/task_threading_d0.webm" type="video/webm">
             <source src="static/videos/task_threading_d0.mp4" type="video/mp4">
           </video>
-          <figcaption>Threading-D0<small>MimicGen</small></figcaption>
+          <figcaption>Threading-D0<small><a class="ref" href="https://mimicgen.github.io/" target="_blank" rel="noopener">MimicGen</a></small></figcaption>
         </figure>
         <figure class="task">
           <video muted loop playsinline preload="metadata" data-autoplay poster="static/videos/task_lift_peg_upright.jpg" width="560" height="560" aria-label="LiftPegUpright">
             <source src="static/videos/task_lift_peg_upright.webm" type="video/webm">
             <source src="static/videos/task_lift_peg_upright.mp4" type="video/mp4">
           </video>
-          <figcaption>LiftPegUpright<small>ManiSkill3</small></figcaption>
+          <figcaption>LiftPegUpright<small><a class="ref" href="https://www.maniskill.ai/" target="_blank" rel="noopener">ManiSkill3</a></small></figcaption>
         </figure>
       </div>
       <h3 class="grid-label">Real world</h3>
@@ -552,18 +549,18 @@
         </figure>
       </div>
       <p class="caption task-caption">
-        <strong>Seven evaluation settings.</strong> Four MimicGen settings, LiftPegUpright from ManiSkill3, and two real-world insertion tasks.
-        All methods start from the same frozen flow-matching base policy. The MimicGen clips are rollouts of a refined policy, and the other three are demonstrations.
+        <strong>Seven evaluation settings.</strong> Four <a class="ref" href="https://mimicgen.github.io/" target="_blank" rel="noopener">MimicGen</a> settings, LiftPegUpright from <a class="ref" href="https://www.maniskill.ai/" target="_blank" rel="noopener">ManiSkill3</a>, and two real-world insertion tasks.
+        Each clip is a successful episode, and the inset in the real-world clips is the wrist camera.
       </p>
 
       <!-- Q1 -->
-      <h3 class="question"><span class="q-num">1</span>Does DVD improve online sample efficiency over a Direct-Q evaluator?</h3>
+      <h3 class="question"><span class="q-num">1</span>Does DVD improve online sample efficiency over direct Q-function learning?</h3>
 
       <figure>
         <a href="static/images/sim_results.png" target="_blank" rel="noopener" title="Open at full size"><span class="draw" id="draw-sim_results" data-draw="sim_results"><img src="static/images/sim_results.png" width="1663" height="690" alt="Success rate over 600k environment steps for DSRL (top row) and DICE-RL (bottom row) on the four MimicGen tasks and LiftPegUpright. DVD in pink, Direct-Q in blue, base policy dotted."></span></a>
         <figcaption>
-          <strong>Success rate during online refinement in simulation.</strong> DSRL (top) and DICE-RL (bottom).
-          Each checkpoint is evaluated over 100 episodes. Shaded regions show one standard deviation over three seeds.
+          <strong>Online refinement in simulation.</strong> Success rate for DSRL (top) and DICE-RL (bottom), 100 evaluation episodes per checkpoint.
+          Shading is one standard deviation over three seeds, and the dotted line is the base policy.
         </figcaption>
       </figure>
 
@@ -576,17 +573,19 @@
       <div class="table-wrap" id="sim-table" hidden>
         <table class="results">
           <thead>
-            <tr><th class="l">Method</th><th class="l">Evaluator</th><th>Square-D0</th><th>Square-D1</th><th>HammerCleanup-D1</th><th>Threading-D0</th><th>LiftPegUpright</th></tr>
+            <tr><th class="l">Method</th><th class="l">Evaluator</th><th>Square-D0</th><th>Square-D1</th><th>HammerCleanup-D1</th><th>Threading-D0</th><th>MimicGen avg.</th><th>LiftPegUpright</th></tr>
           </thead>
           <tbody>
-            <tr><td rowspan="2" class="l">DICE-RL</td><td class="l">Direct-Q</td><td>81.0</td><td>43.0</td><td>42.4</td><td><b>94.0</b></td><td>94.7</td></tr>
-            <tr class="ours"><td class="l">DVD (ours)</td><td><b>92.3</b></td><td><b>58.8</b></td><td><b>53.7</b></td><td>83.3</td><td><b>95.3</b></td></tr>
-            <tr class="group"><td rowspan="2" class="l">DSRL</td><td class="l">Direct-Q</td><td>72.1</td><td>39.7</td><td>43.2</td><td>85.8</td><td>80.4</td></tr>
-            <tr class="ours"><td class="l">DVD (ours)</td><td><b>90.1</b></td><td><b>56.2</b></td><td><b>61.3</b></td><td><b>86.2</b></td><td><b>88.7</b></td></tr>
+            <tr><td rowspan="3" class="l">DICE-RL</td><td class="l">Base policy</td><td>69.0</td><td>38.5</td><td>41.5</td><td>57.5</td><td>51.6</td><td>71.0</td></tr>
+            <tr><td class="l">Direct-Q</td><td>81.0</td><td>43.0</td><td>42.4</td><td><b>94.0</b></td><td>65.1</td><td>94.7</td></tr>
+            <tr class="ours"><td class="l">DVD (ours)</td><td><b>92.3</b></td><td><b>58.8</b></td><td><b>53.7</b></td><td>83.3</td><td><b>72.0</b></td><td><b>95.3</b></td></tr>
+            <tr class="group"><td rowspan="3" class="l">DSRL</td><td class="l">Base policy</td><td>69.0</td><td>38.5</td><td>41.5</td><td>57.5</td><td>51.6</td><td>78.0</td></tr>
+            <tr><td class="l">Direct-Q</td><td>72.1</td><td>39.7</td><td>43.2</td><td>85.8</td><td>60.2</td><td>80.4</td></tr>
+            <tr class="ours"><td class="l">DVD (ours)</td><td><b>90.1</b></td><td><b>56.2</b></td><td><b>61.3</b></td><td><b>86.2</b></td><td><b>73.5</b></td><td><b>88.7</b></td></tr>
           </tbody>
         </table>
       </div>
-      <p class="caption table-caption" id="sim-caption" hidden>Final success rate (%) at 600k environment steps. The MimicGen columns are means over three seeds. LiftPegUpright is evaluated from in-distribution initial states.</p>
+      <p class="caption table-caption" id="sim-caption" hidden>Final success rate (%) at 600k environment steps, mean over three seeds on MimicGen. LiftPegUpright starts from in-distribution initial states.</p>
 
 
       <!-- Q2 -->
@@ -595,7 +594,7 @@
       <figure class="narrow">
         <span class="draw" id="draw-real_results" data-draw="real_results"><img src="static/images/real_results.png" width="1170" height="635" alt="Moving-average success rate during online refinement on real-world Peg Insertion and USB Hub Insertion, for DICE-RL+DVD, DICE-RL+Q and the base policy."></span>
         <figcaption>
-          <strong>Online refinement on a real robot.</strong> Trailing 20-episode moving average of the success rate. The dotted line is the base policy.
+          <strong>Online refinement on a real robot.</strong> Success rate as a trailing 20-episode moving average. The dotted line is the base policy.
         </figcaption>
       </figure>
 
@@ -618,11 +617,11 @@
         </video>
         <div class="video-captions">
           <span>Base policy</span>
-          <span><span class="dot q"></span>DICE-RL + Direct-Q</span>
-          <span><span class="dot dvd"></span>DICE-RL + DVD (ours)</span>
+          <span><span class="dot q"></span>DICE-RL+Q</span>
+          <span><span class="dot dvd"></span>DICE-RL+DVD (ours)</span>
         </div>
         <p class="caption">
-          <strong>Rollouts on the same evaluation scene.</strong> One scene per task, chosen where DICE-RL+DVD succeeds and the other two policies fail.
+          <strong>Three policies on the same evaluation scene.</strong> Scenes chosen where DICE-RL+DVD succeeds and the other two fail.
         </p>
       </div>
 
@@ -634,7 +633,7 @@
         </div>
         <div class="clip-pair">
           <figure class="clip">
-            <div class="clip-head"><span><span class="dot dvd"></span>DICE-RL + DVD (ours)</span><span class="badge ok">✓ success</span></div>
+            <div class="clip-head"><span><span class="dot dvd"></span>DICE-RL+DVD (ours)</span><span class="badge ok">✓ success</span></div>
             <video id="real-dvd" controls muted playsinline preload="metadata" poster="static/videos/real_peg_dvd.jpg" width="864" height="432">
               <source src="static/videos/real_peg_dvd.webm" type="video/webm">
               <source src="static/videos/real_peg_dvd.mp4" type="video/mp4">
@@ -642,7 +641,7 @@
             <p class="clip-note" id="real-dvd-note">Picks up the peg and inserts it into the hole.</p>
           </figure>
           <figure class="clip">
-            <div class="clip-head"><span><span class="dot q"></span>DICE-RL + Direct-Q</span><span class="badge fail">✗ failure</span></div>
+            <div class="clip-head"><span><span class="dot q"></span>DICE-RL+Q</span><span class="badge fail">✗ failure</span></div>
             <video id="real-q" controls muted playsinline preload="metadata" poster="static/videos/real_peg_q.jpg" width="864" height="432">
               <source src="static/videos/real_peg_q.webm" type="video/webm">
               <source src="static/videos/real_peg_q.mp4" type="video/mp4">
@@ -651,17 +650,16 @@
           </figure>
         </div>
         <p class="caption">
-          <strong>One episode of each method, late in online training.</strong> A success of DICE-RL+DVD next to a failure of DICE-RL+Q, side and wrist cameras.
-          The runs stored one 224-pixel frame per decision, every 0.8&nbsp;s, so the clips are stop-motion and play at 4× speed.
+          <strong>One late-training episode of each method.</strong> Side and wrist cameras. The runs stored one frame per decision, every 0.8&nbsp;s, played here at 4× speed.
         </p>
       </div>
 
       <!-- Q3 -->
-      <h3 class="question"><span class="q-num">3</span>Does DVD remain more reliable than a Direct-Q evaluator outside the offline data?</h3>
+      <h3 class="question"><span class="q-num">3</span>Does DVD remain more reliable than a direct Q-function outside the offline data?</h3>
 
       <h4 class="sub">Unseen object positions</h4>
       <p>
-        We start LiftPegUpright with the peg up to 2.4&nbsp;cm beyond the demonstrated range. From these out-of-distribution (OOD) states,
+        We start LiftPegUpright with the peg up to 2.4&nbsp;cm beyond the demonstrated range. From these out-of-distribution (OOD) initial states,
         the base policy succeeds in 3.5% of episodes. DSRL+DVD reaches 46.3%, against 10.3% for DSRL+Q.
       </p>
       <div class="table-wrap">
@@ -682,8 +680,8 @@
       <h4 class="sub">Unseen actions</h4>
       <p>
         <strong>How do we test whether value estimates generalize to unseen actions?</strong> We take a state from a rollout, shift the executed
-        action chunk along one end-effector axis in nine steps, and roll each version out 16 times to get its true success rate. Both evaluators then
-        score the nine versions, and we check whether they rank them like the true outcomes.
+        action chunk along one end-effector axis in nine steps, and roll each of the nine candidates out 16 times to get its true success rate. Both evaluators then
+        score the candidates, and we check whether they rank them like the true outcomes. The nine candidates of one state and axis are a <em>sweep</em>.
       </p>
       <p><strong>How do the two evaluators differ on individual sweeps?</strong> Three examples, chosen where the two evaluators disagree.</p>
 
@@ -698,17 +696,16 @@
           <source src="static/videos/sweep_square_d0.mp4" type="video/mp4">
         </video>
         <p class="caption">
-          <strong>One ranking test, step by step.</strong> The executed chunk is shifted along one axis, and each version is rolled out 16 times.
-          The bars are the true success rate. The scores appear first as the evaluators output them, and are then stretched to [0, 1] within the example,
-          which keeps their order and makes it visible.
+          <strong>One sweep, step by step.</strong> Each candidate is rolled out 16 times, which gives its true success rate (bars).
+          The scores appear as the evaluators output them and are then stretched to [0, 1] within the sweep, which shows their order.
         </p>
       </div>
 
       <div class="howto">
         <p class="howto-title">How the score is computed</p>
         <ol>
-          <li>Take two versions whose outcomes clearly differ, by at least 5 of 16 rollouts.</li>
-          <li>An evaluator gets the pair right if it gives the better version the higher score.</li>
+          <li>Take two candidates whose outcomes clearly differ, by at least 5 of 16 rollouts.</li>
+          <li>An evaluator gets the pair right if it gives the better candidate the higher score.</li>
           <li><strong>Pairwise ranking accuracy</strong> is the share of pairs it gets right. 0.5 is a coin flip and 1.0 is perfect.</li>
         </ol>
         <p>
@@ -718,12 +715,13 @@
       </div>
 
       <figure>
-        <a href="static/images/ranking.png" target="_blank" rel="noopener" title="Open at full size"><img src="static/images/ranking.png" width="1784" height="742" alt="Pairwise ranking accuracy of DVD and Direct-Q on shifted action chunks for the four MimicGen tasks and all tasks together. DVD: 0.64, 0.55, 0.54, 0.64, all tasks 0.60. Direct-Q: 0.54, 0.50, 0.37, 0.49, all tasks 0.49."></a>
-        <figcaption><strong>All tests together.</strong> Pairwise ranking accuracy on the four MimicGen tasks: the share of clearly different pairs that each evaluator orders correctly. The dotted line is chance. Error bars are 95% bootstrap confidence intervals.</figcaption>
+        <div class="legend"><span style="--c:#e24d7a">DVD (ours)</span><span style="--c:#6389de">Direct-Q</span></div>
+        <div class="bars" data-bars='{"max":0.8,"step":0.2,"decimals":2,"height":350,"seq":900,"sepLast":true,"label":"Pairwise ranking accuracy of DVD and Direct-Q on shifted action chunks, per task and over all tasks","ref":{"value":0.5,"label":"chance"},"groups":["Square-D0","Square-D1","HammerCleanup-D1","Threading-D0","All tasks"],"series":[{"name":"DSRL+DVD","color":"#e24d7a","values":[0.638,0.547,0.543,0.637,0.598],"lo":[0.571,0.493,0.457,0.589,0.57],"hi":[0.702,0.598,0.63,0.683,0.627]},{"name":"DSRL+Q","color":"#6389de","values":[0.542,0.501,0.369,0.49,0.488],"lo":[0.467,0.444,0.28,0.441,0.457],"hi":[0.616,0.558,0.46,0.54,0.519]}]}'></div>
+        <figcaption><strong>Pairwise ranking accuracy over all sweeps.</strong> The dotted line is chance, and error bars are 95% bootstrap confidence intervals. See <a class="ref" href="static/images/ranking.png" target="_blank" rel="noopener">Figure 5(a) of the paper</a>.</figcaption>
       </figure>
 
       <p class="finding">
-        Over all tests, DVD orders 60% of the pairs correctly, against 49% for Direct-Q, and it leads on each of the four tasks.
+        Over all sweeps, DVD orders 60% of the pairs correctly, against 49% for Direct-Q, and it leads on each of the four tasks.
       </p>
 
       <!-- Q4 -->
@@ -731,7 +729,7 @@
 
       <p>
         We start the value model in three ways and keep everything else fixed: from RoboMeter task progress, from Monte Carlo returns
-        of the offline rollouts, and from random weights.
+        of the offline rollouts, and from a random initialization.
       </p>
       <div class="legend"><span style="--c:#e24d7a">DVD, RoboMeter progress (ours)</span><span style="--c:#ec86a3">DVD, Monte Carlo return</span><span style="--c:#f5bfcd">DVD, random</span><span style="--c:#6389de">Direct-Q</span></div>
       <div class="bars" data-bars='{"max":100,"unit":"%","label":"Average final success rate for three value initializations and Direct-Q","groups":["DICE-RL","DSRL"],"series":[{"name":"DVD, RoboMeter progress","color":"#e24d7a","values":[72.0,73.5]},{"name":"DVD, Monte Carlo return","color":"#ec86a3","values":[70.5,72.6]},{"name":"DVD, random","color":"#f5bfcd","values":[66.3,70.1]},{"name":"Direct-Q","color":"#6389de","values":[65.1,60.2]}]}'></div>

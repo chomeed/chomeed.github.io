@@ -493,6 +493,9 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 .bars.is-grown .bar { transform: scaleY(1); }
 .bars.is-grown .value { opacity: 1; }
 .bars.no-transition .bar, .bars.no-transition .value { transition: none; }
+.bars .whisker { stroke: var(--text); stroke-width: 1.2; fill: none; }
+.bars .refline { stroke: var(--text-3); stroke-width: 1.2; stroke-dasharray: 2 4; }
+.bars .group.strong { font-weight: 700; }
 .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 0 0 8px; font-size: 0.88rem; color: var(--text-2); }
 .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; background: var(--c); }
 
@@ -511,3 +514,7 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 }
 
 .replay-row { display: flex; justify-content: center; margin: 8px 0 0; }
+
+/* references to outside work: text colour, thin underline that turns pink on hover */
+a.ref { color: inherit; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+a.ref:hover { color: var(--dvd); text-decoration-color: var(--dvd); }
