@@ -23,18 +23,21 @@
   }
 
   // ---------------------------------------------------------------- videos with a task selector
+  // data-player names one video id, or several separated by commas, with one data-base per video.
   var playerButtons = Array.prototype.slice.call(document.querySelectorAll('[data-player]'));
   playerButtons.forEach(function (b) {
     b.addEventListener('click', function () {
-      var video = document.getElementById(b.getAttribute('data-player'));
-      var base = b.getAttribute('data-base');
-      video.pause();
-      video.setAttribute('poster', base + '.jpg');
-      var sources = video.querySelectorAll('source');
-      sources[0].setAttribute('src', base + '.webm');
-      sources[1].setAttribute('src', base + '.mp4');
-      video.load();
-      if (video.hasAttribute('data-autoplay') && !reducedMotion) { video.play().catch(function () {}); }
+      var ids = b.getAttribute('data-player').split(','), bases = b.getAttribute('data-base').split(',');
+      ids.forEach(function (id, k) {
+        var video = document.getElementById(id), base = bases[k];
+        video.pause();
+        video.setAttribute('poster', base + '.jpg');
+        var sources = video.querySelectorAll('source');
+        sources[0].setAttribute('src', base + '.webm');
+        sources[1].setAttribute('src', base + '.mp4');
+        video.load();
+        if (video.hasAttribute('data-autoplay') && !reducedMotion) { video.play().catch(function () {}); }
+      });
       activate(playerButtons.filter(function (o) { return o.getAttribute('data-player') === b.getAttribute('data-player'); }), b);
     });
   });
@@ -103,7 +106,7 @@
   each('[data-draw]', function (el) {
     var name = el.getAttribute('data-draw');
     var boxes = PANELS[name];
-    if (!boxes || reducedMotion) { return; }
+    if (!boxes) { return; }
     boxes.forEach(function (b) {
       var cover = document.createElement('span');
       cover.className = 'cover';
@@ -114,7 +117,8 @@
       im.style.left = (-100 * b[0] / b[2]) + '%'; im.style.top = (-100 * b[1] / b[3]) + '%';
       cover.appendChild(im); el.appendChild(cover);
     });
-    whenSeen(el, function () { setTimeout(function () { el.classList.add('is-drawn'); }, 250); }, 0.4);
+    if (reducedMotion) { el.classList.add('no-transition'); el.classList.add('is-drawn'); return; }     // shown complete; Replay still works
+    whenSeen(el, function () { setTimeout(function () { el.classList.add('is-drawn'); }, 350); }, 0.6);
   });
 
   // "Replay" buttons (preview page): data-replay names the id of a draw-in figure or a bar chart.
@@ -130,49 +134,32 @@
   });
 
   // ---------------------------------------------------------------- interactive method figure
-  each('.hotspots', function (wrap) {
+  // The figure is an inline SVG whose elements carry data-part. Hovering a component sets data-active on the SVG and the
+  // stylesheet dims everything that does not belong to it (see .method-svg in style.css).
+  each('.method-inline', function (wrap) {
+    var svg = wrap.querySelector('svg');
     var info = document.getElementById(wrap.getAttribute('data-info'));
+    if (!svg) { return; }
     var idle = info ? info.innerHTML : '';
-    var spots = Array.prototype.slice.call(wrap.querySelectorAll('.hotspot'));
+    var TEXT = {
+      distill: ['RoboMeter distillation.', 'RoboMeter, a reward model, watches each offline rollout and labels every frame with task progress. The value model is trained to predict that progress from the image and the proprioception, on failed rollouts too.'],
+      dynamics: ['Dynamics model training.', 'The dynamics model takes the latent state and an action chunk and predicts the latent state after the chunk. It is fitted on the same offline rollouts with a prediction loss.'],
+      ours: ['Online RL with DVD.', 'Both models start from their initialization. The policy\'s action chunk goes through the dynamics model, the value model scores the predicted state, and the gradient of that score updates the policy. Both models keep training on real transitions.'],
+      standard: ['Standard RL.', 'A Q-function scores the state and the action chunk directly, and its gradient updates the policy. DVD replaces this one piece.']
+    };
     var pinned = null;
-    function show(s) {
-      spots.forEach(function (o) { o.classList.toggle('is-on', o === s); });
-      if (info) { info.innerHTML = s ? '<strong>' + s.getAttribute('data-title') + '</strong> ' + s.getAttribute('data-text') : idle; }
+    function show(part) {
+      if (part) { svg.setAttribute('data-active', part); } else { svg.removeAttribute('data-active'); }
+      if (info) { info.innerHTML = part ? '<strong>' + TEXT[part][0] + '</strong> ' + TEXT[part][1] : idle; }
     }
-    spots.forEach(function (s) {
-      s.addEventListener('mouseenter', function () { show(s); });
-      s.addEventListener('focus', function () { show(s); });
-      s.addEventListener('click', function () { pinned = (pinned === s) ? null : s; show(pinned); });     // tap to pin on touch screens
-    });
-    wrap.addEventListener('mouseleave', function () { show(pinned); });
-  });
-
-  // ---------------------------------------------------------------- walk-through: previous / next buttons and dots
-  each('.walk', function (walk) {
-    var track = walk.querySelector('.walk-track');
-    var cards = Array.prototype.slice.call(track.children);
-    var dots = Array.prototype.slice.call(walk.querySelectorAll('.walk-dot'));
-    var prev = walk.querySelector('.walk-prev'), next = walk.querySelector('.walk-next');
-    function current() {
-      var x = track.scrollLeft + track.clientWidth / 2, best = 0, dist = Infinity;
-      cards.forEach(function (c, i) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - x); if (d < dist) { dist = d; best = i; } });
-      return best;
-    }
-    function go(i) {
-      i = Math.max(0, Math.min(cards.length - 1, i));
-      track.scrollTo({ left: cards[i].offsetLeft - (track.clientWidth - cards[i].offsetWidth) / 2, behavior: reducedMotion ? 'auto' : 'smooth' });
-    }
-    function mark() {
-      var i = current();
-      dots.forEach(function (d, k) { d.classList.toggle('is-active', k === i); });
-      if (prev) { prev.disabled = i === 0; }
-      if (next) { next.disabled = i === cards.length - 1; }
-    }
-    if (prev) { prev.addEventListener('click', function () { go(current() - 1); }); }
-    if (next) { next.addEventListener('click', function () { go(current() + 1); }); }
-    dots.forEach(function (d, k) { d.addEventListener('click', function () { go(k); }); });
-    track.addEventListener('scroll', function () { window.requestAnimationFrame(mark); });
-    mark();
+    each('[data-hit]', function (hit) {
+      var part = hit.getAttribute('data-hit');
+      hit.addEventListener('mouseenter', function () { show(part); });
+      hit.addEventListener('focus', function () { show(part); });
+      hit.addEventListener('blur', function () { show(pinned); });
+      hit.addEventListener('click', function () { pinned = (pinned === part) ? null : part; show(pinned); });       // tap to pin on touch screens
+    }, svg);
+    svg.addEventListener('mouseleave', function () { show(pinned); });
   });
 
   // ---------------------------------------------------------------- small grouped bar charts (preview page)

@@ -17,7 +17,7 @@
     <h2 class="section-title">Animation options for the ablations</h2>
     <p>
       Preview only. This page is not linked from the <a href="index.html">main page</a>. Each block is one candidate.
-      Press <em>Replay</em> to see it again. Tell me which ones to move into the main page.
+      The first three have a <em>Replay</em> button. Tell me which ones to move into the main page.
     </p>
 
     <div class="option">
@@ -39,7 +39,7 @@
     </div>
 
     <div class="option">
-      <h3>D. Unseen object positions, growing bars <button class="replay" type="button" data-replay="opt-ood">Replay</button></h3>
+      <h3>D. Unseen object positions, growing bars</h3>
       <p>The LiftPegUpright table as a chart: in-distribution (ID) and out-of-distribution (OOD) initial states.</p>
       <div class="legend"><span style="--c:#c6ccd4">Base policy</span><span style="--c:#6389de">Direct-Q</span><span style="--c:#e24d7a">DVD (ours)</span></div>
       <div class="bars" id="opt-ood" data-bars='{"max":100,"unit":"%","label":"Final success rate on LiftPegUpright from ID and OOD initial states","groups":["DSRL, ID","DSRL, OOD","DICE-RL, ID","DICE-RL, OOD"],"series":[{"name":"Base policy","color":"#c6ccd4","values":[78.0,3.5,71.0,3.5]},{"name":"Direct-Q","color":"#6389de","values":[80.4,10.3,94.7,80.3]},{"name":"DVD (ours)","color":"#e24d7a","values":[88.7,46.3,95.3,84.0]}]}'></div>
@@ -47,7 +47,7 @@
     </div>
 
     <div class="option">
-      <h3>E. Value initialization, growing bars <button class="replay" type="button" data-replay="opt-vinit">Replay</button></h3>
+      <h3>E. Value initialization, growing bars</h3>
       <p>Average final success over the four MimicGen tasks for three initializations of the value model, next to Direct-Q.</p>
       <div class="legend"><span style="--c:#e24d7a">DVD, RoboMeter progress (ours)</span><span style="--c:#ec86a3">DVD, Monte Carlo return</span><span style="--c:#f5bfcd">DVD, random</span><span style="--c:#6389de">Direct-Q</span></div>
       <div class="bars" id="opt-vinit" data-bars='{"max":100,"unit":"%","label":"Average final success rate for three value initializations and Direct-Q","groups":["DICE-RL","DSRL"],"series":[{"name":"DVD, RoboMeter progress","color":"#e24d7a","values":[72.0,73.5]},{"name":"DVD, Monte Carlo return","color":"#ec86a3","values":[70.5,72.6]},{"name":"DVD, random","color":"#f5bfcd","values":[66.3,70.1]},{"name":"Direct-Q","color":"#6389de","values":[65.1,60.2]}]}'></div>
