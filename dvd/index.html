@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DVD: Online Robot Policy Refinement via Dynamics–Value Decomposition</title>
+  <meta name="description" content="DVD replaces the Q-function in online robot policy refinement with a latent dynamics model and a state-value model. ICLR 2027.">
+  <meta property="og:title" content="Online Robot Policy Refinement via Dynamics–Value Decomposition">
+  <meta property="og:description" content="An action chunk is evaluated by predicting its latent successor and scoring the predicted state. ICLR 2027.">
+  <meta property="og:image" content="static/images/dvd_teaser.gif">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Castoro:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<!-- ===================================================================
+     Links to fill in. Search for data-pending and replace each block:
+       <span class="btn is-pending" data-pending="paper"> ... </span>
+     with
+       <a class="btn" href="https://arxiv.org/abs/XXXX.XXXXX" target="_blank" rel="noopener"> ... </a>
+     =================================================================== -->
+
+<header class="hero">
+  <div class="container">
+    <h1 class="paper-title">Online Robot Policy Refinement via <span class="hl">Dynamics–Value Decomposition</span></h1>
+    <p class="authors">
+      <span><a href="https://chomeed.github.io/" target="_blank" rel="noopener">Meedeum Cho</a><sup>1</sup></span>
+      <span><a href="https://youngwoon.github.io" target="_blank" rel="noopener">Youngwoon Lee</a><sup>2</sup></span>
+    </p>
+    <p class="affiliations"><span><sup>1</sup>Yonsei University</span><span><sup>2</sup>Seoul National University</span></p>
+    <p class="venue">ICLR 2027</p>
+    <div class="links">
+      <span class="btn is-pending" data-pending="paper" title="Link to be added">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 13h8M9 17h8"/></svg>
+        Paper <em>soon</em>
+      </span>
+      <span class="btn is-pending" data-pending="code" title="Link to be added">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></svg>
+        Code <em>soon</em>
+      </span>
+      <a class="btn" href="https://huggingface.co/SRL-shared/dvd" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/></svg>
+        Models
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <nav class="sidebar" aria-label="Sections">
+    <p class="sidebar-label">On this page</p>
+    <ul>
+      <li><a href="#overview" class="is-active">Overview</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#experiments">Experiments</a></li>
+      <li><a href="#citation">Citation</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+
+    <!-- ============================ Overview ============================ -->
+    <section id="overview">
+      <h2 class="section-title">Overview</h2>
+
+      <figure class="teaser">
+        <img src="static/images/dvd_teaser.gif" width="500" height="300" alt="Animation: a camera frame is encoded into a latent, the dynamics model predicts the next latent for an action chunk, the value model scores it, and the value gradient updates the policy.">
+      </figure>
+
+      <p class="summary-box">
+        <strong>DVD</strong> replaces the Q-function in online policy refinement with two models that are each easier to pretrain:
+        a <strong>dynamics model</strong> that predicts where an action chunk leads, and a <strong>value model</strong> that scores the predicted state.
+      </p>
+
+      <p>
+        Pretrained imitation policies can solve complex manipulation tasks, yet small errors in grasping, alignment, or contact still cause failures.
+        Online reinforcement learning (RL) can correct them. Most refinement methods rely on a Q-function, and a Q-function pretrained offline
+        can be unreliable for the nearby, unseen actions that refinement introduces.
+      </p>
+      <p>
+        We compose a latent dynamics model, adapted with task-specific offline transitions, with a state-value model initialized through
+        task-progress supervision. An action chunk is evaluated by predicting its latent successor and scoring the predicted state.
+        During online RL, new transitions update the dynamics model, TD learning calibrates the value model to environment returns,
+        and policy gradients propagate through their composition.
+      </p>
+
+      <h3 class="plain-heading">Key ideas</h3>
+      <ol class="key-ideas">
+        <li>
+          <span class="idea-title">Where does the action lead?</span>
+          A latent dynamics model in the style of DINO-WM predicts the DINOv2 features of the next observation, given the current observation and an action chunk.
+          It is fitted on rollouts of the base policy, which contain both successes and failures.
+        </li>
+        <li>
+          <span class="idea-title">How good is that state?</span>
+          A state-value model is initialized by distilling task progress from RoboMeter. Progress is graded on failed rollouts too,
+          so the value model starts with a dense signal before any reward is seen.
+        </li>
+        <li>
+          <span class="idea-title">Refine online, through the composition.</span>
+          Both models keep learning from real interaction. The policy follows the gradient of the composed score with respect to the action chunk:
+          <span class="formula"><i>S</i><sub>DV</sub>(<i>s</i>, <b>a</b>) = <i>γ</i><sup><i>H</i></sup> <i>V</i><sub><i>φ</i></sub>( <i>f</i><sub><i>ψ</i></sub>( <i>e</i>(<i>s</i>), <b>a</b> ) )</span>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============================= Method ============================= -->
+    <section id="method">
+      <h2 class="section-title">Method</h2>
+
+      <figure>
+        <a href="static/images/method.png" target="_blank" rel="noopener" title="Open at full size"><img src="static/images/method.png" width="2400" height="966" alt="Method overview. Left: initialization of the dynamics model from offline transitions and of the value model from RoboMeter progress. Right: online RL, where a standard critic Q(s, a) is replaced by V(f(s, a))."></a>
+        <figcaption>
+          <strong>Component-wise initialization.</strong> A Q-function has no reliable target for a nearby action that is not in the offline data.
+          DVD initializes the dynamics model and the value model separately, then scores counterfactual action chunks with their composition.
+        </figcaption>
+      </figure>
+
+      <p>
+        DVD is an action evaluator, so it plugs into existing refinement methods. We replace the Q-function in
+        <strong>DICE-RL</strong>, which adds a residual to the base policy's action chunk, and in <strong>DSRL</strong>, which steers the
+        initial noise of the base policy. The rest of each algorithm is unchanged.
+      </p>
+
+      <ol class="steps">
+        <li><span class="step-title">Initialize the dynamics model.</span> Fit the latent dynamics model on offline rollouts of the base policy.</li>
+        <li><span class="step-title">Initialize the value model.</span> Label each rollout frame with RoboMeter task progress, and train the value model on both observed and predicted next latents.</li>
+        <li><span class="step-title">Refine online.</span> Update the dynamics model on new transitions, the value model with TD learning, and the policy through <i>V</i>(<i>f</i>(<i>s</i>, <b>a</b>)).</li>
+      </ol>
+    </section>
+
+    <!-- =========================== Experiments ========================== -->
+    <section id="experiments">
+      <h2 class="section-title">Experiments</h2>
+
+      <figure>
+        <a href="static/images/tasks.png" target="_blank" rel="noopener" title="Open at full size"><img src="static/images/tasks.png" width="1678" height="884" alt="The seven evaluation settings: Square-D0, Square-D1, HammerCleanup-D1, Threading-D0, LiftPegUpright, and the real-world Peg Insertion and USB Hub Insertion."></a>
+        <figcaption>
+          <strong>Seven evaluation settings.</strong> Four MimicGen settings, LiftPegUpright from ManiSkill3, and two real-world insertion tasks.
+          All methods start from the same frozen flow-matching base policy.
+        </figcaption>
+      </figure>
+
+      <!-- Q1 -->
+      <h3 class="question"><span class="q-num">1</span>Does DVD refine policies more efficiently than a Direct-Q evaluator?</h3>
+
+      <figure>
+        <a href="static/images/sim_results.png" target="_blank" rel="noopener" title="Open at full size"><img src="static/images/sim_results.png" width="1663" height="690" alt="Success rate over 600k environment steps for DSRL (top row) and DICE-RL (bottom row) on the four MimicGen tasks and LiftPegUpright. DVD in pink, Direct-Q in blue, base policy dotted."></a>
+        <figcaption>
+          <strong>Success rate during online refinement in simulation.</strong> DSRL (top) and DICE-RL (bottom).
+          Each checkpoint is evaluated over 100 episodes. Shaded regions show one standard deviation over three seeds.
+        </figcaption>
+      </figure>
+
+      <p class="finding">
+        On Square-D0, Square-D1 and HammerCleanup-D1, DVD improves refinement under both DICE-RL and DSRL.
+        On Square-D0, final success rises from 81.0% to 92.3% with DICE-RL and from 72.1% to 90.1% with DSRL.
+        Threading-D0 is the exception: DVD does not outperform Direct-Q there.
+      </p>
+
+      <div class="table-wrap">
+        <table class="results">
+          <thead>
+            <tr><th class="l">Method</th><th class="l">Evaluator</th><th>Square-D0</th><th>Square-D1</th><th>HammerCleanup-D1</th><th>Threading-D0</th></tr>
+          </thead>
+          <tbody>
+            <tr><td rowspan="2" class="l">DICE-RL</td><td class="l">Direct-Q</td><td>81.0</td><td>43.0</td><td>42.4</td><td><b>94.0</b></td></tr>
+            <tr class="ours"><td class="l">DVD (ours)</td><td><b>92.3</b></td><td><b>58.8</b></td><td><b>53.7</b></td><td>83.3</td></tr>
+            <tr class="group"><td rowspan="2" class="l">DSRL</td><td class="l">Direct-Q</td><td>72.1</td><td>39.7</td><td>43.2</td><td>85.8</td></tr>
+            <tr class="ours"><td class="l">DVD (ours)</td><td><b>90.1</b></td><td><b>56.2</b></td><td><b>61.3</b></td><td><b>86.2</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption table-caption">Final success rate (%) at 600k environment steps, mean over three seeds.</p>
+
+      <div class="rollouts">
+        <div class="selector" role="tablist" aria-label="Task">
+          <button class="chip is-active" data-video="square_d0" role="tab" aria-selected="true">Square-D0</button>
+          <button class="chip" data-video="threading_d0" role="tab" aria-selected="false">Threading-D0</button>
+          <button class="chip" data-video="hammer_cleanup_d1" role="tab" aria-selected="false">HammerCleanup-D1</button>
+        </div>
+        <video id="rollout-video" controls muted playsinline preload="metadata" poster="static/videos/rollout_square_d0.jpg" width="1376" height="448">
+          <source src="static/videos/rollout_square_d0.webm" type="video/webm">
+          <source src="static/videos/rollout_square_d0.mp4" type="video/mp4">
+        </video>
+        <div class="video-captions">
+          <span>Base policy</span>
+          <span><span class="dot q"></span>DICE-RL + Direct-Q</span>
+          <span><span class="dot dvd"></span>DICE-RL + DVD (ours)</span>
+        </div>
+        <p class="caption">
+          <strong>Rollouts on the same evaluation scene.</strong> One scene per task, chosen where DICE-RL+DVD succeeds and the other two policies fail.
+        </p>
+      </div>
+
+      <!-- Q2 -->
+      <h3 class="question"><span class="q-num">2</span>Does the benefit transfer to the real world?</h3>
+
+      <figure class="narrow">
+        <img src="static/images/real_results.png" width="1170" height="635" alt="Moving-average success rate during online refinement on real-world Peg Insertion and USB Hub Insertion, for DICE-RL+DVD, DICE-RL+Q and the base policy.">
+        <figcaption>
+          <strong>Online refinement on a real robot.</strong> Trailing 20-episode moving average of the success rate. The dotted line is the base policy.
+        </figcaption>
+      </figure>
+
+      <p class="finding">
+        On USB Hub Insertion, DICE-RL+DVD passes the base policy quickly, stays above DICE-RL+Q for most of the shared 100-episode budget,
+        and reaches about 95% success at the end. On Peg Insertion, the two methods are often comparable, and DICE-RL+DVD ends higher.
+      </p>
+
+      <!-- Q3 -->
+      <h3 class="question"><span class="q-num">3</span>Is DVD more reliable outside the offline data?</h3>
+
+      <h4 class="sub">Unseen object positions</h4>
+      <p>
+        We start LiftPegUpright with the peg up to 2.4&nbsp;cm beyond the demonstrated range. From these out-of-distribution (OOD) states,
+        the base policy succeeds in 3.5% of episodes. DSRL+DVD reaches 46.3%, against 10.3% for DSRL+Q.
+      </p>
+      <div class="table-wrap">
+        <table class="results compact">
+          <thead>
+            <tr><th rowspan="2" class="l">Evaluator</th><th colspan="2">DSRL</th><th colspan="2">DICE-RL</th></tr>
+            <tr><th>ID</th><th>OOD</th><th>ID</th><th>OOD</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="l">Base policy</td><td>78.0</td><td>3.5</td><td>71.0</td><td>3.5</td></tr>
+            <tr><td class="l">Direct-Q</td><td>80.4</td><td>10.3</td><td>94.7</td><td>80.3</td></tr>
+            <tr class="ours"><td class="l">DVD (ours)</td><td><b>88.7</b></td><td><b>46.3</b></td><td><b>95.3</b></td><td><b>84.0</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption table-caption">Final success rate (%) on LiftPegUpright from in-distribution (ID) and OOD initial states.</p>
+
+      <h4 class="sub">Unseen actions</h4>
+      <p>
+        We shift executed action chunks along each end-effector axis and compare each evaluator's ranking of the shifted chunks with their true
+        returns from 16 rollouts. After 600k steps of DSRL, DVD orders candidate pairs correctly 60% of the time, against 49% for Direct-Q.
+        Chance is 50%.
+      </p>
+      <figure>
+        <a href="static/images/ranking.png" target="_blank" rel="noopener" title="Open at full size"><img src="static/images/ranking.png" width="1784" height="742" alt="Pairwise ranking accuracy of DVD and Direct-Q on shifted action chunks for the four MimicGen tasks and all tasks together. DVD: 0.64, 0.55, 0.54, 0.64, all tasks 0.60. Direct-Q: 0.54, 0.50, 0.37, 0.49, all tasks 0.49."></a>
+        <figcaption><strong>Ranking unseen actions.</strong> Pairwise ranking accuracy over shifted action chunks. Error bars are 95% bootstrap confidence intervals.</figcaption>
+      </figure>
+
+      <div class="sweeps">
+        <div class="selector" role="tablist" aria-label="Example">
+          <button class="chip is-active" data-sweep="square_d0" role="tab" aria-selected="true">Square-D0, before the grasp</button>
+          <button class="chip" data-sweep="threading_d0" role="tab" aria-selected="false">Threading-D0, at the insertion</button>
+          <button class="chip" data-sweep="hammer_cleanup_d1" role="tab" aria-selected="false">HammerCleanup-D1, closing the drawer</button>
+        </div>
+        <img id="sweep-image" src="static/images/sweep_square_d0.png" width="1486" height="401" alt="Example sweep: nine candidate action chunks, the scene after three of them with their success counts, and the true success rate with both evaluators' normalized scores.">
+        <p class="caption">
+          <strong>Examples, chosen where the two evaluators disagree.</strong> Left: the nine candidate chunks as end-effector paths.
+          Middle: the scene after three of them, with the number of successes in 16 rollouts. Right: the true success rate and both evaluators' scores.
+          Each score is normalized to [0, 1] within the example to show the order of the candidates.
+        </p>
+      </div>
+
+      <!-- Q4 -->
+      <h3 class="question"><span class="q-num">4</span>What does DVD depend on?</h3>
+
+      <div class="two-up">
+        <figure>
+          <img src="static/images/longer_chunks.png" width="785" height="547" alt="Gain over the base policy for chunk lengths 8, 16 and 24 on the four MimicGen tasks and on average, for DVD and Direct-Q.">
+          <figcaption><strong>Longer action chunks.</strong> Gain over the base policy run with the same chunk length (DICE-RL, 600k steps).</figcaption>
+        </figure>
+        <figure>
+          <img src="static/images/wm_step_ablation.png" width="795" height="548" alt="Cumulative success rate on Peg Insertion for dynamics models trained for 50k, 150k and 300k steps.">
+          <figcaption><strong>Dynamics model training.</strong> Cumulative success rate on Peg Insertion for three training lengths of the dynamics model.</figcaption>
+        </figure>
+      </div>
+
+      <p class="finding">
+        DVD stays above the base policy at chunk lengths of 8, 16 and 24 actions. A dynamics model trained for longer gives higher cumulative
+        success on Peg Insertion: 300k steps is best, followed by 150k and 50k.
+      </p>
+
+      <p>
+        Initializing the value model from RoboMeter progress gives the highest average success, 72.7%,
+        against 71.5% for Monte Carlo returns and 68.2% for a random initialization.
+        <button class="toggle" type="button" aria-expanded="false" aria-controls="vinit-table">Show the full table</button>
+      </p>
+      <div class="table-wrap" id="vinit-table" hidden>
+        <table class="results">
+          <thead>
+            <tr><th class="l">Method</th><th class="l">Evaluator</th><th class="l">Initialization</th><th>Square-D0</th><th>Square-D1</th><th>HammerCleanup-D1</th><th>Threading-D0</th><th>Avg.</th></tr>
+          </thead>
+          <tbody>
+            <tr class="ours"><td rowspan="4" class="l">DICE-RL</td><td rowspan="3" class="l">DVD</td><td class="l">RoboMeter progress (ours)</td><td><b>92.3</b> <small>± 1.3</small></td><td><b>58.8</b> <small>± 2.3</small></td><td>53.7 <small>± 0.6</small></td><td>83.3 <small>± 1.8</small></td><td><b>72.0</b></td></tr>
+            <tr><td class="l">Monte Carlo return</td><td>90.6 <small>± 2.3</small></td><td>58.7 <small>± 1.7</small></td><td><b>55.6</b> <small>± 0.8</small></td><td>77.2 <small>± 4.8</small></td><td>70.5</td></tr>
+            <tr><td class="l">Random</td><td>89.0 <small>± 0.6</small></td><td>55.0 <small>± 1.5</small></td><td>54.3 <small>± 0.9</small></td><td>67.0 <small>± 12.1</small></td><td>66.3</td></tr>
+            <tr><td class="l">Direct-Q</td><td class="l">–</td><td>81.0 <small>± 0.0</small></td><td>43.0 <small>± 4.2</small></td><td>42.4 <small>± 2.9</small></td><td><b>94.0</b> <small>± 1.5</small></td><td>65.1</td></tr>
+            <tr class="ours group"><td rowspan="4" class="l">DSRL</td><td rowspan="3" class="l">DVD</td><td class="l">RoboMeter progress (ours)</td><td><b>90.1</b> <small>± 3.3</small></td><td>56.2 <small>± 1.4</small></td><td><b>61.3</b> <small>± 4.4</small></td><td><b>86.2</b> <small>± 5.4</small></td><td><b>73.5</b></td></tr>
+            <tr><td class="l">Monte Carlo return</td><td>89.7 <small>± 2.7</small></td><td><b>57.6</b> <small>± 3.6</small></td><td>57.7 <small>± 3.2</small></td><td>85.3 <small>± 2.5</small></td><td>72.6</td></tr>
+            <tr><td class="l">Random</td><td>89.2 <small>± 2.3</small></td><td>48.4 <small>± 4.5</small></td><td>60.8 <small>± 2.2</small></td><td>81.8 <small>± 2.8</small></td><td>70.1</td></tr>
+            <tr><td class="l">Direct-Q</td><td class="l">–</td><td>72.1 <small>± 1.3</small></td><td>39.7 <small>± 3.8</small></td><td>43.2 <small>± 0.5</small></td><td>85.8 <small>± 1.0</small></td><td>60.2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption table-caption" id="vinit-caption" hidden>Final success rate (%) at 600k steps for three initializations of the value model. Mean ± standard deviation over three seeds.</p>
+    </section>
+
+    <!-- ============================ Citation ============================ -->
+    <section id="citation">
+      <h2 class="section-title">Citation</h2>
+      <div class="bibtex">
+        <button class="copy" type="button" data-copy="bibtex-text">Copy</button>
+<pre id="bibtex-text">@inproceedings{cho2027dvd,
+  title     = {Online Robot Policy Refinement via Dynamics--Value Decomposition},
+  author    = {Cho, Meedeum and Lee, Youngwoon},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
+}</pre>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <p>
+      <a href="https://srl.snu.ac.kr/" target="_blank" rel="noopener">Scalable Robot Learning Lab</a>, Seoul National University.
+      Page layout inspired by the <a href="https://pd-perry.github.io/value-flows/" target="_blank" rel="noopener">Value Flows</a> and
+      <a href="https://yeonsumia.github.io/dcrl/" target="_blank" rel="noopener">DCRL</a> project pages.
+    </p>
+  </div>
+</footer>
+
+<script src="static/js/main.js"></script>
+</body>
+</html>
