@@ -162,9 +162,6 @@ p { margin: 0 0 18px; text-wrap: pretty; }
 
 /* ------------------------- Abstract and method ----------------------- */
 
-.teaser { margin: 0 auto 28px; max-width: 500px; }
-.teaser img { width: 100%; border: 1px solid var(--border); border-radius: 10px; }
-
 .abstract { text-align: justify; hyphens: auto; }
 
 .summary-box {
