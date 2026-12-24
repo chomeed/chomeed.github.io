@@ -632,20 +632,20 @@
         </div>
         <div class="clip-pair">
           <figure class="clip">
-            <div class="clip-head"><span><span class="dot dvd"></span>DICE-RL+DVD (ours)</span><span class="badge ok">✓ success</span></div>
-            <video id="real-dvd" controls muted playsinline preload="metadata" poster="static/videos/real_peg_dvd.jpg" width="864" height="432">
-              <source src="static/videos/real_peg_dvd.webm" type="video/webm">
-              <source src="static/videos/real_peg_dvd.mp4" type="video/mp4">
-            </video>
-            <p class="clip-note" id="real-dvd-note">Picks up the peg and inserts it into the hole.</p>
-          </figure>
-          <figure class="clip">
             <div class="clip-head"><span><span class="dot q"></span>DICE-RL+Q</span><span class="badge fail">✗ failure</span></div>
             <video id="real-q" controls muted playsinline preload="metadata" poster="static/videos/real_peg_q.jpg" width="864" height="432">
               <source src="static/videos/real_peg_q.webm" type="video/webm">
               <source src="static/videos/real_peg_q.mp4" type="video/mp4">
             </video>
             <p class="clip-note" id="real-q-note">Brings the peg to the hole but does not insert it.</p>
+          </figure>
+          <figure class="clip">
+            <div class="clip-head"><span><span class="dot dvd"></span>DICE-RL+DVD (ours)</span><span class="badge ok">✓ success</span></div>
+            <video id="real-dvd" controls muted playsinline preload="metadata" poster="static/videos/real_peg_dvd.jpg" width="864" height="432">
+              <source src="static/videos/real_peg_dvd.webm" type="video/webm">
+              <source src="static/videos/real_peg_dvd.mp4" type="video/mp4">
+            </video>
+            <p class="clip-note" id="real-dvd-note">Picks up the peg and inserts it into the hole.</p>
           </figure>
         </div>
         <p class="caption">
@@ -748,8 +748,8 @@
       </div>
 
       <figure>
-        <div class="legend"><span style="--c:#e24d7a">DVD (ours)</span><span style="--c:#6389de">Direct-Q</span></div>
-        <div class="bars" data-bars='{"max":0.8,"step":0.2,"decimals":2,"height":350,"seq":900,"sepLast":true,"label":"Pairwise ranking accuracy of DVD and Direct-Q on shifted action chunks, per task and over all tasks","ref":{"value":0.5,"label":"chance"},"groups":["Square-D0","Square-D1","HammerCleanup-D1","Threading-D0","All tasks"],"series":[{"name":"DSRL+DVD","color":"#e24d7a","values":[0.638,0.547,0.543,0.637,0.598],"lo":[0.571,0.493,0.457,0.589,0.57],"hi":[0.702,0.598,0.63,0.683,0.627]},{"name":"DSRL+Q","color":"#6389de","values":[0.542,0.501,0.369,0.49,0.488],"lo":[0.467,0.444,0.28,0.441,0.457],"hi":[0.616,0.558,0.46,0.54,0.519]}]}'></div>
+        <div class="legend"><span style="--c:#6389de">Direct-Q</span><span style="--c:#e24d7a">DVD (ours)</span></div>
+        <div class="bars" data-bars='{"max":0.8,"step":0.2,"decimals":2,"height":350,"seq":900,"sepLast":true,"label":"Pairwise ranking accuracy of DVD and Direct-Q on shifted action chunks, per task and over all tasks","ref":{"value":0.5,"label":"chance"},"groups":["Square-D0","Square-D1","HammerCleanup-D1","Threading-D0","All tasks"],"series":[{"name":"DSRL+Q","color":"#6389de","values":[0.542,0.501,0.369,0.49,0.488],"lo":[0.467,0.444,0.28,0.441,0.457],"hi":[0.616,0.558,0.46,0.54,0.519]},{"name":"DSRL+DVD","color":"#e24d7a","values":[0.638,0.547,0.543,0.637,0.598],"lo":[0.571,0.493,0.457,0.589,0.57],"hi":[0.702,0.598,0.63,0.683,0.627]}]}'></div>
         <figcaption><strong>Pairwise ranking accuracy over all sweeps.</strong> The dotted line is chance, and error bars are 95% bootstrap confidence intervals. See <a class="ref" href="static/images/ranking.png" target="_blank" rel="noopener">Figure 5(a) of the paper</a>.</figcaption>
       </figure>
 
@@ -764,8 +764,8 @@
         We start the value model in three ways and keep everything else fixed: from RoboMeter task progress, from Monte Carlo returns
         of the offline rollouts, and from a random initialization.
       </p>
-      <div class="legend"><span style="--c:#e24d7a">DVD, RoboMeter progress (ours)</span><span style="--c:#ec86a3">DVD, Monte Carlo return</span><span style="--c:#f5bfcd">DVD, random</span><span style="--c:#6389de">Direct-Q</span></div>
-      <div class="bars" data-bars='{"max":100,"unit":"%","label":"Average final success rate for three value initializations and Direct-Q","groups":["DICE-RL","DSRL"],"series":[{"name":"DVD, RoboMeter progress","color":"#e24d7a","values":[72.0,73.5]},{"name":"DVD, Monte Carlo return","color":"#ec86a3","values":[70.5,72.6]},{"name":"DVD, random","color":"#f5bfcd","values":[66.3,70.1]},{"name":"Direct-Q","color":"#6389de","values":[65.1,60.2]}]}'></div>
+      <div class="legend"><span style="--c:#6389de">Direct-Q</span><span style="--c:#f5bfcd">DVD, random</span><span style="--c:#ec86a3">DVD, Monte Carlo return</span><span style="--c:#e24d7a">DVD, RoboMeter progress (ours)</span></div>
+      <div class="bars" data-bars='{"max":100,"unit":"%","label":"Average final success rate for three value initializations and Direct-Q","groups":["DICE-RL","DSRL"],"series":[{"name":"Direct-Q","color":"#6389de","values":[65.1,60.2]},{"name":"DVD, random","color":"#f5bfcd","values":[66.3,70.1]},{"name":"DVD, Monte Carlo return","color":"#ec86a3","values":[70.5,72.6]},{"name":"DVD, RoboMeter progress","color":"#e24d7a","values":[72.0,73.5]}]}'></div>
       <p class="caption table-caption">Average final success rate (%) at 600k steps over the four MimicGen tasks.</p>
 
       <p class="finding">
@@ -791,51 +791,6 @@
         </table>
       </div>
       <p class="caption table-caption" id="vinit-caption" hidden>Final success rate (%) at 600k steps for three initializations of the value model. Mean ± standard deviation over three seeds.</p>
-
-      <!-- Q5 -->
-      <h3 class="question"><span class="q-num">5</span>Does the gain come from the pretrained vision encoder?</h3>
-
-      <p>
-        To isolate the effect of the pretrained vision encoder, we give Direct-Q the same input as DVD's value model: frozen DINOv2 features
-        with the same attention readout, in place of its IMPALA encoder. We also initialize this Q-function from RoboMeter progress, as we do for the value model.
-      </p>
-      <div class="table-wrap">
-        <table class="results">
-          <thead>
-            <tr><th class="l">Action evaluator</th><th class="l">Input and initialization</th><th>Square-D0</th><th>Square-D1</th></tr>
-          </thead>
-          <tbody>
-            <tr><td rowspan="3" class="l">Direct-Q</td><td class="l">IMPALA, random init</td><td>78.3 <small>± 2.5</small></td><td>39.8 <small>± 2.0</small></td></tr>
-            <tr><td class="l">Frozen DINOv2, random init</td><td>77.0 <small>± 3.0</small></td><td>42.8 <small>± 3.9</small></td></tr>
-            <tr><td class="l">Frozen DINOv2, RoboMeter-progress init</td><td>77.0 <small>± 1.5</small></td><td>43.4 <small>± 1.7</small></td></tr>
-            <tr class="ours group"><td class="l">DVD (ours)</td><td class="l">Frozen DINOv2, RoboMeter-progress init</td><td><b>88.3</b> <small>± 0.6</small></td><td><b>56.4</b> <small>± 1.1</small></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="caption table-caption">Success rate (%) with DICE-RL, averaged over the evaluations at 200k, 250k and 300k steps. Mean ± standard deviation over three seeds.</p>
-
-      <p class="finding">
-        Even with the same pretrained visual features and the same RoboMeter initialization, Direct-Q does not match DICE-RL+DVD, which reaches 88.3% and 56.4%.
-      </p>
-
-      <!-- Q6 -->
-      <h3 class="question"><span class="q-num">6</span>How do the action-chunk length and the dynamics model affect policy improvement?</h3>
-
-      <div class="two-up">
-        <figure>
-          <span class="draw" data-draw="longer_chunks"><img src="static/images/longer_chunks.png" width="785" height="547" alt="Gain over the base policy for chunk lengths 8, 16 and 24 on the four MimicGen tasks and on average, for DVD and Direct-Q."></span>
-          <figcaption><strong>Longer action chunks.</strong> Gain over the base policy run with the same chunk length (DICE-RL, 600k steps).</figcaption>
-        </figure>
-        <figure>
-          <span class="draw" data-draw="wm_step_ablation"><img src="static/images/wm_step_ablation.png" width="795" height="548" alt="Cumulative success rate on Peg Insertion for dynamics models trained for 50k, 150k and 300k steps."></span>
-          <figcaption><strong>Dynamics model training.</strong> Cumulative success rate on Peg Insertion for three training lengths of the dynamics model.</figcaption>
-        </figure>
-      </div>
-
-      <p class="finding">
-        DVD stays above the base policy at chunk lengths of 8, 16 and 24 actions. A dynamics model trained for longer gives higher cumulative
-        success on Peg Insertion: 300k steps is best, followed by 150k and 50k.
-      </p>
 
     </section>
 
