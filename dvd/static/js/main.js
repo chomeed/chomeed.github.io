@@ -172,7 +172,7 @@
     // Optional: "decimals", "step" (tick spacing), "ref" {value,label} (dotted reference line), "lo"/"hi" per series (error bars),
     // "seq" (ms between groups: the groups are revealed one after another), "sepLast" (set the last group apart).
     var cfg = JSON.parse(el.getAttribute('data-bars'));
-    var W = 760, H = cfg.height || 330, L = 46, R = cfg.ref ? 58 : 12, T = 22, B = 46, ns = 'http://www.w3.org/2000/svg';
+    var W = cfg.width || 760, H = cfg.height || 330, L = 46, R = cfg.ref ? 58 : 12, T = 22, B = cfg.stagger ? 62 : 46, ns = 'http://www.w3.org/2000/svg';
     var pw = W - L - R, ph = H - T - B, G = cfg.groups.length, S = cfg.series.length, dec = cfg.decimals === undefined ? 1 : cfg.decimals;
     var seq = cfg.seq || 0, gDelay = seq || 90, sDelay = seq ? 140 : 40;
     var slots = G + (cfg.sepLast ? 0.35 : 0), gw = pw / slots, bw = Math.min(46, (gw * 0.74) / S), gap = 2;
@@ -199,7 +199,7 @@
       var off = (cfg.sepLast && gi === G - 1) ? 0.35 * gw : 0, d0 = gi * gDelay;
       var x0 = L + off + gi * gw + (gw - (S * bw + (S - 1) * gap)) / 2;
       if (off) { add('line', { x1: L + gi * gw + off / 2, x2: L + gi * gw + off / 2, y1: T, y2: T + ph, class: 'grid' }); }
-      add('text', { x: L + off + gi * gw + gw / 2, y: H - B + 22, class: 'group' + (seq ? ' value' : '') + (off ? ' strong' : ''), 'text-anchor': 'middle', style: 'transition-delay:' + d0 + 'ms' }, g);
+      add('text', { x: L + off + gi * gw + gw / 2, y: H - B + 22 + (cfg.stagger && gi % 2 ? 16 : 0), class: 'group' + (seq ? ' value' : '') + (off ? ' strong' : ''), 'text-anchor': 'middle', style: 'transition-delay:' + d0 + 'ms' }, g);
       cfg.series.forEach(function (s, si) {
         var v = s.values[gi]; if (v === null || v === undefined) { return; }
         var x = x0 + si * (bw + gap), h = Math.max(1, ph * v / cfg.max), d = d0 + si * sDelay, top = v;

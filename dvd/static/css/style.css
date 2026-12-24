@@ -522,3 +522,27 @@ a.ref:hover { color: var(--dvd); text-decoration-color: var(--dvd); }
 /* two still pictures side by side (ID and OOD starts) */
 .clip-pair.stills { max-width: 760px; margin: 0 auto 10px; }
 .clip-pair.stills img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+
+/* two results side by side, with the details folded below */
+.glance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 0 0 16px; }
+.glance .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px 8px; min-width: 0; }
+.glance .panel .sub { margin: 0 0 6px; }
+.glance .panel > p { margin: 0 0 10px; font-size: 0.95rem; }
+.glance .panel .caption { text-align: center; }
+@media (max-width: 760px) { .glance { grid-template-columns: 1fr; } }
+details.more { border: 1px solid var(--border); border-radius: 10px; padding: 0 18px; margin: 0 0 12px; }
+details.more > summary { cursor: pointer; padding: 12px 0; font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
+details.more > summary:hover { color: var(--dvd); }
+details.more[open] { padding-bottom: 14px; }
+
+/* simulation tasks: MimicGen (four) and ManiSkill3 (one) in one row, each under its benchmark name */
+.task-grid5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 14px; margin: 0 0 12px; }
+.task-grid5 .grid-label { grid-row: 1; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.task-grid5 .g-mg { grid-column: 1 / span 4; }
+.task-grid5 .g-ms { grid-column: 5; }
+.task-grid5 .grid-label a.ref { text-decoration: none; }
+.task-grid5 + .grid-label { margin-top: 26px; }
+@media (max-width: 760px) {
+  .task-grid5 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 12px; }
+  .task-grid5 .grid-label { grid-row: auto; grid-column: 1 / -1; margin-bottom: 0; }
+}
