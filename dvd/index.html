@@ -659,10 +659,29 @@
 
       <h4 class="sub">Unseen object positions</h4>
       <p>
-        We start LiftPegUpright with the peg up to 2.4&nbsp;cm beyond the demonstrated range. From these out-of-distribution (OOD) initial states,
+        We start LiftPegUpright with the peg up to 2.4&nbsp;cm beyond the demonstrated range along x. From these out-of-distribution (OOD) initial states,
         the base policy succeeds in 3.5% of episodes. DSRL+DVD reaches 46.3%, against 10.3% for DSRL+Q.
       </p>
-      <div class="table-wrap">
+
+      <figure>
+        <div class="clip-pair stills">
+          <figure class="clip">
+            <img src="static/images/liftpeg_start_id.jpg" width="720" height="540" alt="LiftPegUpright with the peg at the farthest demonstrated start position.">
+            <p class="clip-note">Farthest demonstrated start (peg x = 7.6&nbsp;cm).</p>
+          </figure>
+          <figure class="clip">
+            <img src="static/images/liftpeg_start_ood.jpg" width="720" height="540" alt="LiftPegUpright with the peg 2.4 cm farther from the robot than any demonstration. A white outline marks the farthest demonstrated pose.">
+            <p class="clip-note">OOD start, 2.4&nbsp;cm farther. The outline is the pose on the left.</p>
+          </figure>
+        </div>
+        <figcaption><strong>What an OOD initial state looks like.</strong> None of the 1,200 demonstrations starts with the peg beyond x = 7.6&nbsp;cm, on the side away from the robot.</figcaption>
+      </figure>
+
+      <div class="legend"><span style="--c:#c6ccd4">Base policy</span><span style="--c:#6389de">Direct-Q</span><span style="--c:#e24d7a">DVD (ours)</span></div>
+      <div class="bars" data-bars='{"max":100,"unit":"%","label":"Final success rate on LiftPegUpright from ID and OOD initial states","groups":["DSRL, ID","DSRL, OOD","DICE-RL, ID","DICE-RL, OOD"],"series":[{"name":"Base policy","color":"#c6ccd4","values":[78.0,3.5,71.0,3.5]},{"name":"Direct-Q","color":"#6389de","values":[80.4,10.3,94.7,80.3]},{"name":"DVD (ours)","color":"#e24d7a","values":[88.7,46.3,95.3,84.0]}]}'></div>
+      <p class="caption table-caption">Final success rate (%) on LiftPegUpright from in-distribution (ID) and OOD initial states.
+        <button class="toggle" type="button" aria-expanded="false" aria-controls="ood-table" data-show="Show the table" data-hide="Hide the table">Show the table</button></p>
+      <div class="table-wrap" id="ood-table" hidden>
         <table class="results compact">
           <thead>
             <tr><th rowspan="2" class="l">Evaluator</th><th colspan="2">DSRL</th><th colspan="2">DICE-RL</th></tr>
@@ -675,7 +694,22 @@
           </tbody>
         </table>
       </div>
-      <p class="caption table-caption">Final success rate (%) on LiftPegUpright from in-distribution (ID) and OOD initial states.</p>
+
+      <div class="rollouts">
+        <video id="ood-video" controls muted loop playsinline preload="metadata" data-autoplay poster="static/videos/rollout_lift_peg_ood.jpg" width="1376" height="448">
+          <source src="static/videos/rollout_lift_peg_ood.webm" type="video/webm">
+          <source src="static/videos/rollout_lift_peg_ood.mp4" type="video/mp4">
+        </video>
+        <div class="video-captions">
+          <span>Base policy</span>
+          <span><span class="dot q"></span>DICE-RL+Q</span>
+          <span><span class="dot dvd"></span>DICE-RL+DVD (ours)</span>
+        </div>
+        <p class="caption">
+          <strong>Three policies from one OOD start.</strong> The peg starts 2.0&nbsp;cm beyond the demonstrated range. The start was fixed before running the policies.
+          Over all OOD starts, DICE-RL+Q succeeds in 80.3% of episodes and DICE-RL+DVD in 84.0%.
+        </p>
+      </div>
 
       <h4 class="sub">Unseen actions</h4>
       <p>

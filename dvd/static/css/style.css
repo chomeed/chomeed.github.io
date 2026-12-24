@@ -518,3 +518,7 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 /* references to outside work: text colour, thin underline that turns pink on hover */
 a.ref { color: inherit; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
 a.ref:hover { color: var(--dvd); text-decoration-color: var(--dvd); }
+
+/* two still pictures side by side (ID and OOD starts) */
+.clip-pair.stills { max-width: 760px; margin: 0 auto 10px; }
+.clip-pair.stills img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
