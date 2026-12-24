@@ -72,14 +72,7 @@ a:hover { color: var(--accent-dark); text-decoration: underline; }
   max-width: 21em;
   text-wrap: balance;
 }
-/* the method name runs from the Direct-Q blue to the DVD pink */
-.paper-title .hl {
-  color: var(--dvd);
-  background: linear-gradient(90deg, var(--q) 0%, #a86bbd 45%, var(--dvd) 100%);
-  -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent;
-  padding-bottom: 0.08em;
-}
+.paper-title .hl { color: var(--dvd); }
 
 /* author names: charcoal, with an underline that says "link" without the blue */
 .authors a {
@@ -421,18 +414,20 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 .method-svg[data-active="distill"] [data-part="init"],
 .method-svg[data-active="dynamics"] [data-part="init"] { opacity: 0; }
 .method-svg .hit:focus-visible { stroke: var(--accent); stroke-width: 2; }
-/* information flow: while a component is in focus, a current runs along its arrows toward the arrowhead, and the heads pulse.
-   Solid shafts take a dash pattern for the duration; dashed and dotted arrows keep their own pattern and move it. */
+/* information flow: while a component is in focus, its arrows carry a current toward the arrowhead and the heads pulse.
+   Solid shafts stay solid: a short light pulse (class "spark", a copy of the line) travels along them.
+   Dashed and dotted arrows keep their own pattern and move it. */
 .method-svg [data-flow] { --period: 14px; }
+.method-svg .spark { opacity: 0 !important; }
+.method-svg[data-active="distill"] .spark[data-part="distill"],
+.method-svg[data-active="dynamics"] .spark[data-part="dynamics"],
+.method-svg[data-active="ours"] .spark[data-part="ours"],
+.method-svg[data-active="standard"] .spark[data-part="standard"] { opacity: 0.9 !important; }
 .method-svg[data-active="distill"] [data-part="distill"][data-flow],
 .method-svg[data-active="dynamics"] [data-part="dynamics"][data-flow],
 .method-svg[data-active="ours"] [data-part="ours"][data-flow],
 .method-svg[data-active="ours"] [data-part="init"][data-flow],
-.method-svg[data-active="standard"] [data-part="standard"][data-flow] { animation: dvd-flow 0.55s linear infinite; }
-.method-svg[data-active="distill"] [data-part="distill"][data-flow]:not([stroke-dasharray]),
-.method-svg[data-active="dynamics"] [data-part="dynamics"][data-flow]:not([stroke-dasharray]),
-.method-svg[data-active="ours"] [data-part="ours"][data-flow]:not([stroke-dasharray]),
-.method-svg[data-active="standard"] [data-part="standard"][data-flow]:not([stroke-dasharray]) { stroke-dasharray: 9 5; }
+.method-svg[data-active="standard"] [data-part="standard"][data-flow] { animation: dvd-flow 0.75s linear infinite; }
 .method-svg [data-flow="rev"] { animation-direction: reverse !important; }
 .method-svg [data-head] { transform-box: fill-box; transform-origin: center; }
 .method-svg[data-active="distill"] [data-part="distill"][data-head],
@@ -442,7 +437,7 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 .method-svg[data-active="standard"] [data-part="standard"][data-head] { animation: dvd-pump 0.55s ease-in-out infinite alternate; }
 @keyframes dvd-flow { to { stroke-dashoffset: calc(var(--period) * -1); } }
 @keyframes dvd-pump { to { transform: scale(1.3); } }
-@media (prefers-reduced-motion: reduce) { .method-svg [data-flow], .method-svg [data-head] { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .method-svg [data-flow], .method-svg [data-head] { animation: none !important; } .method-svg .spark { display: none; } }
 .hotspot-info {
   margin: 14px auto 0; max-width: 46em; min-height: 4.9em;
   font-size: 0.95rem; line-height: 1.55; color: var(--text-2); text-align: center;
