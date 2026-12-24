@@ -160,10 +160,12 @@ section { padding: 56px 0 8px; scroll-margin-top: 16px; }
 
 p { margin: 0 0 18px; text-wrap: pretty; }
 
-/* ----------------------------- Overview ----------------------------- */
+/* ------------------------- Abstract and method ----------------------- */
 
 .teaser { margin: 0 auto 28px; max-width: 500px; }
 .teaser img { width: 100%; border: 1px solid var(--border); border-radius: 10px; }
+
+.abstract { text-align: justify; hyphens: auto; }
 
 .summary-box {
   background: var(--surface);
@@ -181,7 +183,7 @@ p { margin: 0 0 18px; text-wrap: pretty; }
   margin: 30px 0 12px;
 }
 
-.key-ideas, .steps { list-style: none; margin: 0 0 18px; padding: 0; counter-reset: item; display: grid; gap: 14px; }
+.key-ideas, .steps { list-style: none; margin: 0 0 26px; padding: 0; counter-reset: item; display: grid; gap: 14px; }
 .key-ideas li, .steps li {
   counter-increment: item;
   position: relative;

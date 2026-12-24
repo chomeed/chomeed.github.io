@@ -55,7 +55,7 @@
   <nav class="sidebar" aria-label="Sections">
     <p class="sidebar-label">On this page</p>
     <ul>
-      <li><a href="#overview" class="is-active">Overview</a></li>
+      <li><a href="#abstract" class="is-active">Abstract</a></li>
       <li><a href="#method">Method</a></li>
       <li><a href="#experiments">Experiments</a></li>
       <li><a href="#citation">Citation</a></li>
@@ -64,32 +64,46 @@
 
   <main class="container">
 
-    <!-- ============================ Overview ============================ -->
-    <section id="overview">
-      <h2 class="section-title">Overview</h2>
+    <!-- ============================ Abstract ============================ -->
+    <section id="abstract">
+      <h2 class="section-title">Abstract</h2>
 
       <figure class="teaser">
         <img src="static/images/dvd_teaser.gif" width="500" height="300" alt="Animation: a camera frame is encoded into a latent, the dynamics model predicts the next latent for an action chunk, the value model scores it, and the value gradient updates the policy.">
       </figure>
+
+      <p class="abstract">
+        Pretrained imitation policies can solve complex manipulation tasks, yet small errors can still cause failure in precise manipulation.
+        Online reinforcement learning (RL) can correct such failures, but most policy refinement methods rely on Q-functions whose offline
+        initialization can be unreliable for the nearby unseen actions introduced during refinement. Rather than directly pretraining a
+        Q-function, we compose a pretrained latent dynamics model, adapted with task-specific offline transitions, with a state-value model
+        initialized through task-progress supervision. We call this <em>dynamics–value decomposition</em>: an action chunk is evaluated by
+        predicting its latent successor and scoring the predicted state. This composition provides an initial action evaluator that
+        generalizes locally to action perturbations during refinement. During online RL, new transitions update the dynamics model,
+        TD learning calibrates the value model to environment returns, and policy gradients propagate through their composition.
+        Instantiated with DINO-WM and RoboMeter, our action evaluator replaces direct Q-functions in residual and latent-steering policy
+        refinement methods. Across precise manipulation tasks in simulation and the real world, our method improves online sample
+        efficiency over the corresponding Q-based methods.
+      </p>
+    </section>
+
+    <!-- ============================= Method ============================= -->
+    <section id="method">
+      <h2 class="section-title">Method</h2>
 
       <p class="summary-box">
         <strong>DVD</strong> replaces the Q-function in online policy refinement with two models that are each easier to pretrain:
         a <strong>dynamics model</strong> that predicts where an action chunk leads, and a <strong>value model</strong> that scores the predicted state.
       </p>
 
-      <p>
-        Pretrained imitation policies can solve complex manipulation tasks, yet small errors in grasping, alignment, or contact still cause failures.
-        Online reinforcement learning (RL) can correct them. Most refinement methods rely on a Q-function, and a Q-function pretrained offline
-        can be unreliable for the nearby, unseen actions that refinement introduces.
-      </p>
-      <p>
-        We compose a latent dynamics model, adapted with task-specific offline transitions, with a state-value model initialized through
-        task-progress supervision. An action chunk is evaluated by predicting its latent successor and scoring the predicted state.
-        During online RL, new transitions update the dynamics model, TD learning calibrates the value model to environment returns,
-        and policy gradients propagate through their composition.
-      </p>
+      <figure>
+        <a href="static/images/method.png" target="_blank" rel="noopener" title="Open at full size"><img src="static/images/method.png" width="2400" height="966" alt="Method overview. Left: initialization of the dynamics model from offline transitions and of the value model from RoboMeter progress. Right: online RL, where a standard critic Q(s, a) is replaced by V(f(s, a))."></a>
+        <figcaption>
+          <strong>Component-wise initialization.</strong> A Q-function has no reliable target for a nearby action that is not in the offline data.
+          DVD initializes the dynamics model and the value model separately, then scores counterfactual action chunks with their composition.
+        </figcaption>
+      </figure>
 
-      <h3 class="plain-heading">Key ideas</h3>
       <ol class="key-ideas">
         <li>
           <span class="idea-title">Where does the action lead?</span>
@@ -103,35 +117,17 @@
         </li>
         <li>
           <span class="idea-title">Refine online, through the composition.</span>
-          Both models keep learning from real interaction. The policy follows the gradient of the composed score with respect to the action chunk:
+          Both models keep learning from real interaction: the dynamics model on new transitions, and the value model with TD learning.
+          The policy follows the gradient of the composed score with respect to the action chunk:
           <span class="formula"><i>S</i><sub>DV</sub>(<i>s</i>, <b>a</b>) = <i>γ</i><sup><i>H</i></sup> <i>V</i><sub><i>φ</i></sub>( <i>f</i><sub><i>ψ</i></sub>( <i>e</i>(<i>s</i>), <b>a</b> ) )</span>
         </li>
       </ol>
-    </section>
-
-    <!-- ============================= Method ============================= -->
-    <section id="method">
-      <h2 class="section-title">Method</h2>
-
-      <figure>
-        <a href="static/images/method.png" target="_blank" rel="noopener" title="Open at full size"><img src="static/images/method.png" width="2400" height="966" alt="Method overview. Left: initialization of the dynamics model from offline transitions and of the value model from RoboMeter progress. Right: online RL, where a standard critic Q(s, a) is replaced by V(f(s, a))."></a>
-        <figcaption>
-          <strong>Component-wise initialization.</strong> A Q-function has no reliable target for a nearby action that is not in the offline data.
-          DVD initializes the dynamics model and the value model separately, then scores counterfactual action chunks with their composition.
-        </figcaption>
-      </figure>
 
       <p>
         DVD is an action evaluator, so it plugs into existing refinement methods. We replace the Q-function in
         <strong>DICE-RL</strong>, which adds a residual to the base policy's action chunk, and in <strong>DSRL</strong>, which steers the
         initial noise of the base policy. The rest of each algorithm is unchanged.
       </p>
-
-      <ol class="steps">
-        <li><span class="step-title">Initialize the dynamics model.</span> Fit the latent dynamics model on offline rollouts of the base policy.</li>
-        <li><span class="step-title">Initialize the value model.</span> Label each rollout frame with RoboMeter task progress, and train the value model on both observed and predicted next latents.</li>
-        <li><span class="step-title">Refine online.</span> Update the dynamics model on new transitions, the value model with TD learning, and the policy through <i>V</i>(<i>f</i>(<i>s</i>, <b>a</b>)).</li>
-      </ol>
     </section>
 
     <!-- =========================== Experiments ========================== -->
