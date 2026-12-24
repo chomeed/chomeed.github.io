@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>DVD: animation options</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+<main class="container">
+  <section>
+    <h2 class="section-title">Animation options for the ablations</h2>
+    <p>
+      Preview only. This page is not linked from the <a href="index.html">main page</a>. Each block is one candidate.
+      Press <em>Replay</em> to see it again. Tell me which ones to move into the main page.
+    </p>
+
+    <div class="option">
+      <h3>A. Longer action chunks, curves drawn in <button class="replay" type="button" data-replay="opt-chunks">Replay</button></h3>
+      <p>The paper's figure. The axes are there from the start and the points appear from left to right.</p>
+      <figure class="narrow"><span class="draw" id="opt-chunks" data-draw="longer_chunks"><img src="static/images/longer_chunks.png" width="785" height="547" alt="Gain over the base policy for chunk lengths 8, 16 and 24."></span></figure>
+    </div>
+
+    <div class="option">
+      <h3>B. Dynamics model training, curves drawn in <button class="replay" type="button" data-replay="opt-wm">Replay</button></h3>
+      <p>The paper's figure, revealed the same way.</p>
+      <figure class="narrow"><span class="draw" id="opt-wm" data-draw="wm_step_ablation"><img src="static/images/wm_step_ablation.png" width="795" height="548" alt="Cumulative success rate on Peg Insertion for three training lengths of the dynamics model."></span></figure>
+    </div>
+
+    <div class="option">
+      <h3>C. Ranking accuracy, points drawn in <button class="replay" type="button" data-replay="opt-rank">Replay</button></h3>
+      <p>The paper's figure. The tasks appear one after another, from left to right.</p>
+      <figure><span class="draw" id="opt-rank" data-draw="ranking"><img src="static/images/ranking.png" width="1784" height="742" alt="Pairwise ranking accuracy of DVD and Direct-Q on shifted action chunks."></span></figure>
+    </div>
+
+    <div class="option">
+      <h3>D. Unseen object positions, growing bars <button class="replay" type="button" data-replay="opt-ood">Replay</button></h3>
+      <p>The LiftPegUpright table as a chart: in-distribution (ID) and out-of-distribution (OOD) initial states.</p>
+      <div class="legend"><span style="--c:#c6ccd4">Base policy</span><span style="--c:#6389de">Direct-Q</span><span style="--c:#e24d7a">DVD (ours)</span></div>
+      <div class="bars" id="opt-ood" data-bars='{"max":100,"unit":"%","label":"Final success rate on LiftPegUpright from ID and OOD initial states","groups":["DSRL, ID","DSRL, OOD","DICE-RL, ID","DICE-RL, OOD"],"series":[{"name":"Base policy","color":"#c6ccd4","values":[78.0,3.5,71.0,3.5]},{"name":"Direct-Q","color":"#6389de","values":[80.4,10.3,94.7,80.3]},{"name":"DVD (ours)","color":"#e24d7a","values":[88.7,46.3,95.3,84.0]}]}'></div>
+      <p class="caption">Final success rate (%) on LiftPegUpright.</p>
+    </div>
+
+    <div class="option">
+      <h3>E. Value initialization, growing bars <button class="replay" type="button" data-replay="opt-vinit">Replay</button></h3>
+      <p>Average final success over the four MimicGen tasks for three initializations of the value model, next to Direct-Q.</p>
+      <div class="legend"><span style="--c:#e24d7a">DVD, RoboMeter progress (ours)</span><span style="--c:#ec86a3">DVD, Monte Carlo return</span><span style="--c:#f5bfcd">DVD, random</span><span style="--c:#6389de">Direct-Q</span></div>
+      <div class="bars" id="opt-vinit" data-bars='{"max":100,"unit":"%","label":"Average final success rate for three value initializations and Direct-Q","groups":["DICE-RL","DSRL"],"series":[{"name":"DVD, RoboMeter progress","color":"#e24d7a","values":[72.0,73.5]},{"name":"DVD, Monte Carlo return","color":"#ec86a3","values":[70.5,72.6]},{"name":"DVD, random","color":"#f5bfcd","values":[66.3,70.1]},{"name":"Direct-Q","color":"#6389de","values":[65.1,60.2]}]}'></div>
+      <p class="caption">Average final success rate (%) at 600k steps over the four MimicGen tasks.</p>
+    </div>
+  </section>
+</main>
+<script src="static/js/main.js"></script>
+</body>
+</html>

@@ -29,9 +29,10 @@
     <h1 class="paper-title">Online Robot Policy Refinement via <span class="hl">Dynamics–Value Decomposition</span></h1>
     <p class="authors">
       <span><a href="https://chomeed.github.io/" target="_blank" rel="noopener">Meedeum Cho</a><sup>1</sup></span>
-      <span><a href="https://youngwoon.github.io" target="_blank" rel="noopener">Youngwoon Lee</a><sup>2</sup></span>
+      <span><a href="https://youngwoon.github.io" target="_blank" rel="noopener">Youngwoon Lee</a><sup>2*</sup></span>
     </p>
     <p class="affiliations"><span><sup>1</sup>Yonsei University</span><span><sup>2</sup>Seoul National University</span></p>
+    <p class="note"><sup>*</sup>Corresponding author</p>
     <p class="venue">ICLR 2027</p>
     <div class="links">
       <span class="btn is-pending" data-pending="paper" title="Link to be added">
@@ -92,38 +93,127 @@
         a <strong>dynamics model</strong> that predicts where an action chunk leads, and a <strong>value model</strong> that scores the predicted state.
       </p>
 
-      <figure>
-        <a href="static/images/method.png" target="_blank" rel="noopener" title="Open at full size"><img src="static/images/method.png" width="2400" height="966" alt="Method overview. Left: initialization of the dynamics model from offline transitions and of the value model from RoboMeter progress. Right: online RL, where a standard critic Q(s, a) is replaced by V(f(s, a))."></a>
-        <figcaption>
-          <strong>Component-wise initialization.</strong> A Q-function has no reliable target for a nearby action that is not in the offline data.
-          DVD initializes the dynamics model and the value model separately, then scores counterfactual action chunks with their composition.
-        </figcaption>
+      <!-- Walk-through: seven cards, read from left to right -->
+      <div class="walk" aria-label="How the decomposition works, step by step">
+        <div class="walk-bar">
+          <div class="walk-dots">
+            <button class="walk-dot is-active" type="button" aria-label="Step 1"></button>
+            <button class="walk-dot" type="button" aria-label="Step 2"></button>
+            <button class="walk-dot" type="button" aria-label="Step 3"></button>
+            <button class="walk-dot" type="button" aria-label="Step 4"></button>
+            <button class="walk-dot" type="button" aria-label="Step 5"></button>
+            <button class="walk-dot" type="button" aria-label="Step 6"></button>
+            <button class="walk-dot" type="button" aria-label="Step 7"></button>
+          </div>
+          <div class="walk-nav">
+            <button class="walk-prev" type="button" aria-label="Previous step">&larr;</button>
+            <button class="walk-next" type="button" aria-label="Next step">&rarr;</button>
+          </div>
+        </div>
+        <div class="walk-track" tabindex="0">
+
+          <article class="walk-card">
+            <h3><span class="walk-num">1</span>Why decompose?</h3>
+            <div class="walk-visual"><img src="static/images/walk_candidates.png" width="1061" height="365" alt="Nine candidate action chunks near the executed one, and the scene after three of them: 15 of 16, 16 of 16 and 1 of 16 rollouts succeed."></div>
+            <p>
+              Refinement tries action chunks close to the base policy's, and a small shift can decide success.
+              The offline data holds no return for these nearby chunks, so a Q-function has to guess both where such a chunk leads and how good that is.
+            </p>
+          </article>
+
+          <article class="walk-card">
+            <h3><span class="walk-num">2</span>The state as DINOv2 features</h3>
+            <div class="walk-visual pair">
+              <figure><img src="static/images/walk_frame.png" width="640" height="640" alt="Camera image with the action chunk drawn as an arrow."><figcaption>camera image</figcaption></figure>
+              <figure><img src="static/images/walk_latent.png" width="640" height="640" alt="The same image as a 14 by 14 grid of coloured feature tiles."><figcaption>DINOv2 features</figcaption></figure>
+            </div>
+            <p>
+              A frozen DINOv2 encodes each camera image into a 14 × 14 grid of patch features. Together with the robot's proprioception,
+              this grid is the latent state <i>z</i>. The colors show the main directions of the features.
+            </p>
+          </article>
+
+          <article class="walk-card">
+            <h3><span class="walk-num">3</span>Dynamics model: where does the chunk lead?</h3>
+            <div class="walk-visual pair">
+              <figure><img src="static/images/walk_latent.png" width="640" height="640" alt="Feature tiles of the current state."><figcaption>now, <i>z</i><sub><i>t</i></sub></figcaption></figure>
+              <figure><img src="static/images/walk_expected.png" width="640" height="640" alt="Feature tiles predicted after the action chunk."><figcaption>predicted, <i>ẑ</i><sub><i>t</i>+<i>H</i></sub></figcaption></figure>
+            </div>
+            <p>
+              Given the features and an action chunk, the dynamics model <i>f</i> predicts the features after the chunk.
+              It is trained on the base policy's rollouts, successes and failures alike, and keeps training on new transitions online.
+            </p>
+          </article>
+
+          <article class="walk-card">
+            <h3><span class="walk-num">4</span>Value model: how good is that state?</h3>
+            <div class="walk-visual"><img src="static/images/walk_value.png" width="1064" height="640" alt="The predicted feature tiles are passed to the value model, highlighted in the pipeline diagram."></div>
+            <p>
+              The value model <i>V</i> scores the predicted state. It starts from RoboMeter task progress, which is graded on failed rollouts too,
+              and is then calibrated to real returns with TD learning.
+            </p>
+          </article>
+
+          <article class="walk-card">
+            <h3><span class="walk-num">5</span>The policy follows the value gradient</h3>
+            <div class="walk-visual"><img src="static/images/walk_gradient.png" width="1064" height="640" alt="The gradient flows from the value model through the dynamics model to the policy, and nudges the action chunk."></div>
+            <p>
+              The score is differentiable in the action chunk. Its gradient passes through the value model and the dynamics model, and nudges the chunk.
+            </p>
+            <p class="formula"><i>S</i><sub>DV</sub>(<i>s</i>, <b>a</b>) = <i>γ</i><sup><i>H</i></sup> <i>V</i><sub><i>φ</i></sub>( <i>f</i><sub><i>ψ</i></sub>( <i>e</i>(<i>s</i>), <b>a</b> ) )</p>
+          </article>
+
+          <article class="walk-card">
+            <h3><span class="walk-num">6</span>How it differs from a Q gradient</h3>
+            <div class="walk-visual narrow"><img src="static/images/walk_scores.png" width="492" height="397" alt="True success rate of nine shifted chunks with both scores. The DVD score peaks at the executed chunk, which succeeds. The Direct-Q score keeps rising toward a shift that fails."></div>
+            <p>
+              Shift a chunk and roll each version out 16 times. Here the DVD score peaks at the chunk that succeeds, and the Direct-Q score keeps
+              rising toward a shift that fails. Over all such tests, the Direct-Q score rises or falls steadily with the shift in 76% of them.
+              The true return does so in 4%, and the DVD score in 28%.
+            </p>
+          </article>
+
+          <article class="walk-card">
+            <h3><span class="walk-num">7</span>A drop-in replacement</h3>
+            <div class="walk-visual swap">
+              <div class="swap-row">
+                <span class="swap-name">DICE-RL<small>residual RL</small></span>
+                <span class="swap-eq"><b>a</b> = <b>ã</b> + <b>δ</b></span>
+                <span class="swap-grad"><s>∇ <i>Q</i>(<i>s</i>, <b>a</b>)</s><span>∇ <i>V</i>( <i>f</i>(<i>s</i>, <b>a</b>) )</span></span>
+              </div>
+              <div class="swap-row">
+                <span class="swap-name">DSRL<small>latent steering</small></span>
+                <span class="swap-eq"><b>a</b> = <i>π</i><sub>base</sub>(<i>s</i>, <i>w</i>)</span>
+                <span class="swap-grad"><s>∇ <i>Q</i>(<i>s</i>, <b>a</b>)</s><span>∇ <i>V</i>( <i>f</i>(<i>s</i>, <b>a</b>) )</span></span>
+              </div>
+            </div>
+            <p>
+              Swap the Q gradient for the DVD gradient and keep the rest of the algorithm. On Square-D0, final success rises from 81.0% to 92.3%
+              with DICE-RL and from 72.1% to 90.1% with DSRL, with the same number of environment steps.
+            </p>
+          </article>
+
+        </div>
+      </div>
+
+      <figure class="method-figure">
+        <div class="hotspots" data-info="method-info">
+          <img src="static/images/method.svg" width="1669" height="672" alt="Method overview. Initialization: RoboMeter, a reward model, labels offline rollouts with task progress, which is distilled into the value model. The dynamics model is fitted to predict the next latent state from the current latent state and an action chunk. Online RL: our policy is updated by the gradient of the value of the predicted next latent, in place of the gradient of a Q-function in standard RL.">
+          <button class="hotspot" type="button" style="left:1.2%;top:17.5%;width:55%;height:43%" aria-label="Value model initialization"
+                  data-title="RoboMeter distillation."
+                  data-text="RoboMeter, a reward model, watches each offline rollout and labels every frame with task progress. The value model is trained to predict that progress from the image and the proprioception, on failed rollouts too."></button>
+          <button class="hotspot" type="button" style="left:1.2%;top:61%;width:55%;height:36.5%" aria-label="Dynamics model training"
+                  data-title="Dynamics model training."
+                  data-text="The dynamics model takes the latent state and an action chunk and predicts the latent state after the chunk. It is fitted on the same offline rollouts with a prediction loss."></button>
+          <button class="hotspot" type="button" style="left:58%;top:17.5%;width:21.6%;height:79.5%" aria-label="Online RL with DVD"
+                  data-title="Online RL with DVD."
+                  data-text="The policy's action chunk goes through the dynamics model, and the value model scores the predicted state. The gradient of that score updates the policy. Both models keep training on real transitions."></button>
+          <button class="hotspot is-q" type="button" style="left:80.4%;top:17.5%;width:18.6%;height:79.5%" aria-label="Standard RL"
+                  data-title="Standard RL."
+                  data-text="A Q-function scores the state and the action chunk directly, and its gradient updates the policy. DVD replaces this one piece."></button>
+        </div>
+        <p class="hotspot-info" id="method-info" aria-live="polite"><strong>Hover over a part of the figure,</strong> or tap it, to see what it does.</p>
       </figure>
-
-      <ol class="key-ideas">
-        <li>
-          <span class="idea-title">Where does the action lead?</span>
-          A latent dynamics model in the style of DINO-WM predicts the DINOv2 features of the next observation, given the current observation and an action chunk.
-          It is fitted on rollouts of the base policy, which contain both successes and failures.
-        </li>
-        <li>
-          <span class="idea-title">How good is that state?</span>
-          A state-value model is initialized by distilling task progress from RoboMeter. Progress is graded on failed rollouts too,
-          so the value model starts with a dense signal before any reward is seen.
-        </li>
-        <li>
-          <span class="idea-title">Refine online, through the composition.</span>
-          Both models keep learning from real interaction: the dynamics model on new transitions, and the value model with TD learning.
-          The policy follows the gradient of the composed score with respect to the action chunk:
-          <span class="formula"><i>S</i><sub>DV</sub>(<i>s</i>, <b>a</b>) = <i>γ</i><sup><i>H</i></sup> <i>V</i><sub><i>φ</i></sub>( <i>f</i><sub><i>ψ</i></sub>( <i>e</i>(<i>s</i>), <b>a</b> ) )</span>
-        </li>
-      </ol>
-
-      <p>
-        DVD is an action evaluator, so it plugs into existing refinement methods. We replace the Q-function in
-        <strong>DICE-RL</strong>, which adds a residual to the base policy's action chunk, and in <strong>DSRL</strong>, which steers the
-        initial noise of the base policy. The rest of each algorithm is unchanged.
-      </p>
     </section>
 
     <!-- =========================== Experiments ========================== -->
@@ -142,7 +232,7 @@
       <h3 class="question"><span class="q-num">1</span>Does DVD refine policies more efficiently than a Direct-Q evaluator?</h3>
 
       <figure>
-        <a href="static/images/sim_results.png" target="_blank" rel="noopener" title="Open at full size"><img src="static/images/sim_results.png" width="1663" height="690" alt="Success rate over 600k environment steps for DSRL (top row) and DICE-RL (bottom row) on the four MimicGen tasks and LiftPegUpright. DVD in pink, Direct-Q in blue, base policy dotted."></a>
+        <a href="static/images/sim_results.png" target="_blank" rel="noopener" title="Open at full size"><span class="draw" data-draw="sim_results"><img src="static/images/sim_results.png" width="1663" height="690" alt="Success rate over 600k environment steps for DSRL (top row) and DICE-RL (bottom row) on the four MimicGen tasks and LiftPegUpright. DVD in pink, Direct-Q in blue, base policy dotted."></span></a>
         <figcaption>
           <strong>Success rate during online refinement in simulation.</strong> DSRL (top) and DICE-RL (bottom).
           Each checkpoint is evaluated over 100 episodes. Shaded regions show one standard deviation over three seeds.
@@ -158,23 +248,23 @@
       <div class="table-wrap">
         <table class="results">
           <thead>
-            <tr><th class="l">Method</th><th class="l">Evaluator</th><th>Square-D0</th><th>Square-D1</th><th>HammerCleanup-D1</th><th>Threading-D0</th></tr>
+            <tr><th class="l">Method</th><th class="l">Evaluator</th><th>Square-D0</th><th>Square-D1</th><th>HammerCleanup-D1</th><th>Threading-D0</th><th>LiftPegUpright</th></tr>
           </thead>
           <tbody>
-            <tr><td rowspan="2" class="l">DICE-RL</td><td class="l">Direct-Q</td><td>81.0</td><td>43.0</td><td>42.4</td><td><b>94.0</b></td></tr>
-            <tr class="ours"><td class="l">DVD (ours)</td><td><b>92.3</b></td><td><b>58.8</b></td><td><b>53.7</b></td><td>83.3</td></tr>
-            <tr class="group"><td rowspan="2" class="l">DSRL</td><td class="l">Direct-Q</td><td>72.1</td><td>39.7</td><td>43.2</td><td>85.8</td></tr>
-            <tr class="ours"><td class="l">DVD (ours)</td><td><b>90.1</b></td><td><b>56.2</b></td><td><b>61.3</b></td><td><b>86.2</b></td></tr>
+            <tr><td rowspan="2" class="l">DICE-RL</td><td class="l">Direct-Q</td><td>81.0</td><td>43.0</td><td>42.4</td><td><b>94.0</b></td><td>94.7</td></tr>
+            <tr class="ours"><td class="l">DVD (ours)</td><td><b>92.3</b></td><td><b>58.8</b></td><td><b>53.7</b></td><td>83.3</td><td><b>95.3</b></td></tr>
+            <tr class="group"><td rowspan="2" class="l">DSRL</td><td class="l">Direct-Q</td><td>72.1</td><td>39.7</td><td>43.2</td><td>85.8</td><td>80.4</td></tr>
+            <tr class="ours"><td class="l">DVD (ours)</td><td><b>90.1</b></td><td><b>56.2</b></td><td><b>61.3</b></td><td><b>86.2</b></td><td><b>88.7</b></td></tr>
           </tbody>
         </table>
       </div>
-      <p class="caption table-caption">Final success rate (%) at 600k environment steps, mean over three seeds.</p>
+      <p class="caption table-caption">Final success rate (%) at 600k environment steps. The MimicGen columns are means over three seeds. LiftPegUpright is evaluated from in-distribution initial states.</p>
 
       <div class="rollouts">
         <div class="selector" role="tablist" aria-label="Task">
-          <button class="chip is-active" data-video="square_d0" role="tab" aria-selected="true">Square-D0</button>
-          <button class="chip" data-video="threading_d0" role="tab" aria-selected="false">Threading-D0</button>
-          <button class="chip" data-video="hammer_cleanup_d1" role="tab" aria-selected="false">HammerCleanup-D1</button>
+          <button class="chip is-active" data-player="rollout-video" data-base="static/videos/rollout_square_d0" role="tab" aria-selected="true">Square-D0</button>
+          <button class="chip" data-player="rollout-video" data-base="static/videos/rollout_threading_d0" role="tab" aria-selected="false">Threading-D0</button>
+          <button class="chip" data-player="rollout-video" data-base="static/videos/rollout_hammer_cleanup_d1" role="tab" aria-selected="false">HammerCleanup-D1</button>
         </div>
         <video id="rollout-video" controls muted playsinline preload="metadata" poster="static/videos/rollout_square_d0.jpg" width="1376" height="448">
           <source src="static/videos/rollout_square_d0.webm" type="video/webm">
@@ -194,7 +284,7 @@
       <h3 class="question"><span class="q-num">2</span>Does the benefit transfer to the real world?</h3>
 
       <figure class="narrow">
-        <img src="static/images/real_results.png" width="1170" height="635" alt="Moving-average success rate during online refinement on real-world Peg Insertion and USB Hub Insertion, for DICE-RL+DVD, DICE-RL+Q and the base policy.">
+        <span class="draw" data-draw="real_results"><img src="static/images/real_results.png" width="1170" height="635" alt="Moving-average success rate during online refinement on real-world Peg Insertion and USB Hub Insertion, for DICE-RL+DVD, DICE-RL+Q and the base policy."></span>
         <figcaption>
           <strong>Online refinement on a real robot.</strong> Trailing 20-episode moving average of the success rate. The dotted line is the base policy.
         </figcaption>
@@ -204,6 +294,25 @@
         On USB Hub Insertion, DICE-RL+DVD passes the base policy quickly, stays above DICE-RL+Q for most of the shared 100-episode budget,
         and reaches about 95% success at the end. On Peg Insertion, the two methods are often comparable, and DICE-RL+DVD ends higher.
       </p>
+
+      <div class="rollouts">
+        <div class="selector" role="tablist" aria-label="Task">
+          <button class="chip is-active" data-player="real-video" data-base="static/videos/real_peg" role="tab" aria-selected="true">Peg Insertion</button>
+          <button class="chip" data-player="real-video" data-base="static/videos/real_usb" role="tab" aria-selected="false">USB Hub Insertion</button>
+        </div>
+        <video id="real-video" controls muted playsinline preload="metadata" poster="static/videos/real_peg.jpg" width="1744" height="432">
+          <source src="static/videos/real_peg.webm" type="video/webm">
+          <source src="static/videos/real_peg.mp4" type="video/mp4">
+        </video>
+        <div class="video-captions two">
+          <span>Successful episode</span>
+          <span>Failed episode</span>
+        </div>
+        <p class="caption">
+          <strong>Episodes from the DICE-RL+DVD online run.</strong> Side and wrist cameras, as the policy sees them.
+          The run stored one 224-pixel frame per decision, every 0.8&nbsp;s, so the clips are stop-motion and play at 4× speed.
+        </p>
+      </div>
 
       <!-- Q3 -->
       <h3 class="question"><span class="q-num">3</span>Is DVD more reliable outside the offline data?</h3>
@@ -239,17 +348,20 @@
         <figcaption><strong>Ranking unseen actions.</strong> Pairwise ranking accuracy over shifted action chunks. Error bars are 95% bootstrap confidence intervals.</figcaption>
       </figure>
 
-      <div class="sweeps">
+      <div class="rollouts">
         <div class="selector" role="tablist" aria-label="Example">
-          <button class="chip is-active" data-sweep="square_d0" role="tab" aria-selected="true">Square-D0, before the grasp</button>
-          <button class="chip" data-sweep="threading_d0" role="tab" aria-selected="false">Threading-D0, at the insertion</button>
-          <button class="chip" data-sweep="hammer_cleanup_d1" role="tab" aria-selected="false">HammerCleanup-D1, closing the drawer</button>
+          <button class="chip is-active" data-player="sweep-video" data-base="static/videos/sweep_square_d0" role="tab" aria-selected="true">Square-D0, before the grasp</button>
+          <button class="chip" data-player="sweep-video" data-base="static/videos/sweep_threading_d0" role="tab" aria-selected="false">Threading-D0, at the insertion</button>
+          <button class="chip" data-player="sweep-video" data-base="static/videos/sweep_hammer_cleanup_d1" role="tab" aria-selected="false">HammerCleanup-D1, closing the drawer</button>
         </div>
-        <img id="sweep-image" src="static/images/sweep_square_d0.png" width="1486" height="401" alt="Example sweep: nine candidate action chunks, the scene after three of them with their success counts, and the true success rate with both evaluators' normalized scores.">
+        <video id="sweep-video" class="framed" controls muted loop playsinline preload="metadata" data-autoplay poster="static/videos/sweep_square_d0.jpg" width="1200" height="460">
+          <source src="static/videos/sweep_square_d0.webm" type="video/webm">
+          <source src="static/videos/sweep_square_d0.mp4" type="video/mp4">
+        </video>
         <p class="caption">
-          <strong>Examples, chosen where the two evaluators disagree.</strong> Left: the nine candidate chunks as end-effector paths.
-          Middle: the scene after three of them, with the number of successes in 16 rollouts. Right: the true success rate and both evaluators' scores.
-          Each score is normalized to [0, 1] within the example to show the order of the candidates.
+          <strong>One ranking test, step by step.</strong> The executed chunk is shifted along one axis, and each version is rolled out 16 times.
+          The bars are the true success rate. Each score is normalized to [0, 1] within the example to show the order of the candidates.
+          The three examples are chosen where the two evaluators disagree.
         </p>
       </div>
 
