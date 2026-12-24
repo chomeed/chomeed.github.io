@@ -99,16 +99,16 @@
           <source src="static/videos/explainer.mp4" type="video/mp4">
         </video>
         <figcaption>
-          <strong>The idea in 45 seconds.</strong> A state is one dot. Why a Q-function has no label for a nearby action, what the dynamics model
-          and the value model each add, and how the policy gradient passes through both. The trails and the shading are a schematic.
+          <strong>The idea in 50 seconds.</strong> A state is one dot. A Q-function learns from one outcome per rollout. The dynamics model learns
+          from every transition, and the value model from every state. A new nearby action is unseen by all of them, but a short action moves the
+          state only a little, which is what lets the pair rank nearby actions better than a Q-function in our tests. The chains and the shading are a schematic.
         </figcaption>
       </figure>
 
       <figure class="method-figure">
         <div class="method-inline" data-info="method-info">
 <!-- method-svg:start -->
-<svg class="method-svg" viewBox="0 0 1669 672" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-labelledby="method-svg-title">
-<title id="method-svg-title">Method overview. Initialization: RoboMeter, a reward model, labels offline rollouts with task progress, which is distilled into the value model. The dynamics model is fitted to predict the next latent state from the current latent state and an action chunk. Online RL: our policy is updated by the gradient of the value of the predicted next latent, in place of the gradient of a Q-function in standard RL.</title>
+<svg class="method-svg" viewBox="0 0 1669 672" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Method overview. Initialization: RoboMeter, a reward model, labels offline rollouts with task progress, which is distilled into the value model. The dynamics model is fitted to predict the next latent state from the current latent state and an action chunk. Online RL: our policy is updated by the gradient of the value of the predicted next latent, in place of the gradient of a Q-function in standard RL.">
 <path data-part="bg" d="M9.69666 644.303V25.1835C9.69666 15.4572 17.5807 7.57309 27.3071 7.57309H930.135C939.861 7.57309 947.755 15.4572 947.755 25.1835V644.303C947.755 654.029 939.861 661.913 930.135 661.913H27.3071C17.5807 661.913 9.69666 654.029 9.69666 644.303Z" fill="#F5F5F5"/>
 <path data-part="bg" d="M957.056 644.303V25.1835C957.056 15.4572 964.95 7.57309 974.676 7.57309H1639.76C1649.49 7.57309 1657.38 15.4572 1657.38 25.1835V644.303C1657.38 654.029 1649.49 661.913 1639.76 661.913H974.676C964.95 661.913 957.056 654.029 957.056 644.303Z" fill="#F5F5F5"/>
 <path data-part="head-init" d="M75.8795 40.3673H39.0342C36.9443 40.3673 35.2606 42.0511 35.2606 44.141V80.9863C35.2606 83.0662 36.9443 84.7599 39.0342 84.7599H75.8795C77.9694 84.7599 79.6532 83.0662 79.6532 80.9863V44.141C79.6532 42.0511 77.9694 40.3673 75.8795 40.3673Z" fill="#2B2F36"/>
@@ -490,7 +490,8 @@
     <section id="experiments">
       <h2 class="section-title">Experiments</h2>
 
-      <div class="task-grid">
+      <h3 class="grid-label">Simulation</h3>
+      <div class="task-grid sim">
         <figure class="task">
           <video muted loop playsinline preload="metadata" data-autoplay poster="static/videos/task_square_d0.jpg" width="560" height="560" aria-label="Square-D0">
             <source src="static/videos/task_square_d0.webm" type="video/webm">
@@ -526,19 +527,22 @@
           </video>
           <figcaption>LiftPegUpright<small>ManiSkill3</small></figcaption>
         </figure>
+      </div>
+      <h3 class="grid-label">Real world</h3>
+      <div class="task-grid real">
         <figure class="task">
           <video muted loop playsinline preload="metadata" data-autoplay poster="static/videos/task_peg_insertion.jpg" width="560" height="560" aria-label="Peg Insertion">
             <source src="static/videos/task_peg_insertion.webm" type="video/webm">
             <source src="static/videos/task_peg_insertion.mp4" type="video/mp4">
           </video>
-          <figcaption>Peg Insertion<small>real world</small></figcaption>
+          <figcaption>Peg Insertion</figcaption>
         </figure>
         <figure class="task">
           <video muted loop playsinline preload="metadata" data-autoplay poster="static/videos/task_usb_hub_insertion.jpg" width="560" height="560" aria-label="USB Hub Insertion">
             <source src="static/videos/task_usb_hub_insertion.webm" type="video/webm">
             <source src="static/videos/task_usb_hub_insertion.mp4" type="video/mp4">
           </video>
-          <figcaption>USB Hub Insertion<small>real world</small></figcaption>
+          <figcaption>USB Hub Insertion</figcaption>
         </figure>
       </div>
       <p class="caption task-caption">
@@ -551,7 +555,6 @@
 
       <figure>
         <a href="static/images/sim_results.png" target="_blank" rel="noopener" title="Open at full size"><span class="draw" id="draw-sim_results" data-draw="sim_results"><img src="static/images/sim_results.png" width="1663" height="690" alt="Success rate over 600k environment steps for DSRL (top row) and DICE-RL (bottom row) on the four MimicGen tasks and LiftPegUpright. DVD in pink, Direct-Q in blue, base policy dotted."></span></a>
-        <div class="replay-row"><button class="replay" type="button" data-replay="draw-sim_results">Replay the curves</button></div>
         <figcaption>
           <strong>Success rate during online refinement in simulation.</strong> DSRL (top) and DICE-RL (bottom).
           Each checkpoint is evaluated over 100 episodes. Shaded regions show one standard deviation over three seeds.
@@ -604,7 +607,6 @@
 
       <figure class="narrow">
         <span class="draw" id="draw-real_results" data-draw="real_results"><img src="static/images/real_results.png" width="1170" height="635" alt="Moving-average success rate during online refinement on real-world Peg Insertion and USB Hub Insertion, for DICE-RL+DVD, DICE-RL+Q and the base policy."></span>
-        <div class="replay-row"><button class="replay" type="button" data-replay="draw-real_results">Replay the curves</button></div>
         <figcaption>
           <strong>Online refinement on a real robot.</strong> Trailing 20-episode moving average of the success rate. The dotted line is the base policy.
         </figcaption>
@@ -667,14 +669,9 @@
 
       <h4 class="sub">Unseen actions</h4>
       <p>
-        We shift executed action chunks along each end-effector axis and compare each evaluator's ranking of the shifted chunks with their true
-        returns from 16 rollouts. After 600k steps of DSRL, DVD orders candidate pairs correctly 60% of the time, against 49% for Direct-Q.
-        Chance is 50%.
+        Does each evaluator prefer the actions that actually work? We take a state from a rollout, shift the executed action chunk along one
+        end-effector axis in nine steps, and roll each version out 16 times to get its true success rate. Then we ask both evaluators to score the nine versions.
       </p>
-      <figure>
-        <a href="static/images/ranking.png" target="_blank" rel="noopener" title="Open at full size"><img src="static/images/ranking.png" width="1784" height="742" alt="Pairwise ranking accuracy of DVD and Direct-Q on shifted action chunks for the four MimicGen tasks and all tasks together. DVD: 0.64, 0.55, 0.54, 0.64, all tasks 0.60. Direct-Q: 0.54, 0.50, 0.37, 0.49, all tasks 0.49."></a>
-        <figcaption><strong>Ranking unseen actions.</strong> Pairwise ranking accuracy over shifted action chunks. Error bars are 95% bootstrap confidence intervals.</figcaption>
-      </figure>
 
       <div class="rollouts">
         <div class="selector" role="tablist" aria-label="Example">
@@ -688,31 +685,45 @@
         </video>
         <p class="caption">
           <strong>One ranking test, step by step.</strong> The executed chunk is shifted along one axis, and each version is rolled out 16 times.
-          The bars are the true success rate. Each score is normalized to [0, 1] within the example to show the order of the candidates.
-          The three examples are chosen where the two evaluators disagree.
+          The bars are the true success rate. The scores appear first as the evaluators output them, and are then stretched to [0, 1] within the example,
+          which keeps their order and makes it visible. The three examples are chosen where the two evaluators disagree.
         </p>
       </div>
 
-      <!-- Q4 -->
-      <h3 class="question"><span class="q-num">4</span>What does DVD depend on?</h3>
-
-      <div class="two-up">
-        <figure>
-          <img src="static/images/longer_chunks.png" width="785" height="547" alt="Gain over the base policy for chunk lengths 8, 16 and 24 on the four MimicGen tasks and on average, for DVD and Direct-Q.">
-          <figcaption><strong>Longer action chunks.</strong> Gain over the base policy run with the same chunk length (DICE-RL, 600k steps).</figcaption>
-        </figure>
-        <figure>
-          <img src="static/images/wm_step_ablation.png" width="795" height="548" alt="Cumulative success rate on Peg Insertion for dynamics models trained for 50k, 150k and 300k steps.">
-          <figcaption><strong>Dynamics model training.</strong> Cumulative success rate on Peg Insertion for three training lengths of the dynamics model.</figcaption>
-        </figure>
+      <div class="howto">
+        <p class="howto-title">How the score is computed</p>
+        <ol>
+          <li>Take two versions whose outcomes clearly differ, by at least 5 of 16 rollouts.</li>
+          <li>An evaluator gets the pair right if it gives the better version the higher score.</li>
+          <li><strong>Pairwise ranking accuracy</strong> is the share of pairs it gets right. 0.5 is a coin flip and 1.0 is perfect.</li>
+        </ol>
+        <p>
+          In the Square-D0 example there are 8 such pairs, each comparing the failing shift of +0.4 with one of the others.
+          DVD gets 6 of them right. Direct-Q gets none, because it gives the failing shift its highest score.
+        </p>
       </div>
 
+      <figure>
+        <a href="static/images/ranking.png" target="_blank" rel="noopener" title="Open at full size"><img src="static/images/ranking.png" width="1784" height="742" alt="Pairwise ranking accuracy of DVD and Direct-Q on shifted action chunks for the four MimicGen tasks and all tasks together. DVD: 0.64, 0.55, 0.54, 0.64, all tasks 0.60. Direct-Q: 0.54, 0.50, 0.37, 0.49, all tasks 0.49."></a>
+        <figcaption><strong>All tests together.</strong> Pairwise ranking accuracy on the four MimicGen tasks: the share of clearly different pairs that each evaluator orders correctly. The dotted line is chance. Error bars are 95% bootstrap confidence intervals.</figcaption>
+      </figure>
+
       <p class="finding">
-        DVD stays above the base policy at chunk lengths of 8, 16 and 24 actions. A dynamics model trained for longer gives higher cumulative
-        success on Peg Insertion: 300k steps is best, followed by 150k and 50k.
+        Over all tests, DVD orders 60% of the pairs correctly, against 49% for Direct-Q, and it leads on each of the four tasks.
       </p>
 
+      <!-- Q4 -->
+      <h3 class="question"><span class="q-num">4</span>Does the value initialization matter?</h3>
+
       <p>
+        We start the value model in three ways and keep everything else fixed: from RoboMeter task progress, from Monte Carlo returns
+        of the offline rollouts, and from random weights.
+      </p>
+      <div class="legend"><span style="--c:#e24d7a">DVD, RoboMeter progress (ours)</span><span style="--c:#ec86a3">DVD, Monte Carlo return</span><span style="--c:#f5bfcd">DVD, random</span><span style="--c:#6389de">Direct-Q</span></div>
+      <div class="bars" data-bars='{"max":100,"unit":"%","label":"Average final success rate for three value initializations and Direct-Q","groups":["DICE-RL","DSRL"],"series":[{"name":"DVD, RoboMeter progress","color":"#e24d7a","values":[72.0,73.5]},{"name":"DVD, Monte Carlo return","color":"#ec86a3","values":[70.5,72.6]},{"name":"DVD, random","color":"#f5bfcd","values":[66.3,70.1]},{"name":"Direct-Q","color":"#6389de","values":[65.1,60.2]}]}'></div>
+      <p class="caption table-caption">Average final success rate (%) at 600k steps over the four MimicGen tasks.</p>
+
+      <p class="finding">
         Initializing the value model from RoboMeter progress gives the highest average success, 72.7%,
         against 71.5% for Monte Carlo returns and 68.2% for a random initialization.
         <button class="toggle" type="button" aria-expanded="false" aria-controls="vinit-table">Show the full table</button>
@@ -735,6 +746,26 @@
         </table>
       </div>
       <p class="caption table-caption" id="vinit-caption" hidden>Final success rate (%) at 600k steps for three initializations of the value model. Mean ± standard deviation over three seeds.</p>
+
+      <!-- Q5 -->
+      <h3 class="question"><span class="q-num">5</span>How do chunk length and dynamics-model training matter?</h3>
+
+      <div class="two-up">
+        <figure>
+          <span class="draw" data-draw="longer_chunks"><img src="static/images/longer_chunks.png" width="785" height="547" alt="Gain over the base policy for chunk lengths 8, 16 and 24 on the four MimicGen tasks and on average, for DVD and Direct-Q."></span>
+          <figcaption><strong>Longer action chunks.</strong> Gain over the base policy run with the same chunk length (DICE-RL, 600k steps).</figcaption>
+        </figure>
+        <figure>
+          <span class="draw" data-draw="wm_step_ablation"><img src="static/images/wm_step_ablation.png" width="795" height="548" alt="Cumulative success rate on Peg Insertion for dynamics models trained for 50k, 150k and 300k steps."></span>
+          <figcaption><strong>Dynamics model training.</strong> Cumulative success rate on Peg Insertion for three training lengths of the dynamics model.</figcaption>
+        </figure>
+      </div>
+
+      <p class="finding">
+        DVD stays above the base policy at chunk lengths of 8, 16 and 24 actions. A dynamics model trained for longer gives higher cumulative
+        success on Peg Insertion: 300k steps is best, followed by 150k and 50k.
+      </p>
+
     </section>
 
     <!-- ============================ Citation ============================ -->

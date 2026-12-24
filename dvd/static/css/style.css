@@ -261,6 +261,12 @@ figcaption, .caption {
   margin: 30px 0 10px;
 }
 
+.howto { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 22px 6px; margin: 0 0 26px; }
+.howto-title { font-family: var(--font-display); font-weight: 700; margin: 0 0 6px; }
+.howto ol { margin: 0 0 12px; padding-left: 1.3em; }
+.howto li { margin: 3px 0; }
+.howto p { font-size: 0.95rem; color: var(--text-2); }
+
 .finding {
   border-left: 4px solid var(--border-strong);
   padding: 2px 0 2px 18px;
@@ -382,12 +388,19 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 .explainer video { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #ffffff; }
 
 .task-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 14px; margin: 0 0 12px; }
-.task { flex: 0 0 calc((100% - 42px) / 4); margin: 0; }
+.grid-label {
+  font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-3); text-align: center; margin: 0 0 12px;
+}
+.task-grid + .grid-label { margin-top: 26px; }
+.task { margin: 0; }
+.task-grid.sim .task { flex: 0 0 calc((100% - 56px) / 5); }
+.task-grid.real .task { flex: 0 0 calc((100% - 56px) / 5 * 1.5); }
 .task video { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; background: var(--surface); }
 .task figcaption { margin: 7px 0 0; font-family: var(--font-display); font-size: 0.92rem; font-weight: 700; color: var(--text); }
 .task figcaption small { display: block; font-family: var(--font-body); font-weight: 400; font-size: 0.78rem; color: var(--text-3); }
 .task-caption { margin-bottom: 26px; }
-@media (max-width: 720px) { .task { flex-basis: calc((100% - 14px) / 2); } }
+@media (max-width: 720px) { .task-grid.sim .task { flex-basis: calc((100% - 28px) / 3); } .task-grid.real .task { flex-basis: calc((100% - 14px) / 2); } }
 
 /* ------------------------ Interactive method figure ------------------------ */
 /* Inline SVG, every element tagged with data-part. Hovering a component sets data-active on the SVG:
