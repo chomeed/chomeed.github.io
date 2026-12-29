@@ -339,6 +339,12 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 .video-captions.two { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0.917%; }
 .clip-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 720px) { .clip-pair { grid-template-columns: 1fr; } }
+/* When the two videos stack (phones), each carries its own label and the shared row under the pair is hidden. */
+.clip-label { display: none; margin: 6px 0 4px; font-family: var(--font-display); font-weight: 700; font-size: 0.86rem; text-align: center; }
+@media (max-width: 720px) {
+  .clip-label { display: block; }
+  .clip-pair + .video-captions.two { display: none; }
+}
 .clip { margin: 0; }
 .clip video { width: 100%; border-radius: 0 0 8px 8px; background: var(--surface); display: block; }
 .clip-head {
