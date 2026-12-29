@@ -13,6 +13,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Castoro:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {throwOnError: false, trust: function (c) { return c.command === '\\htmlClass'; }, strict: function (code) { return code === 'htmlExtension' ? 'ignore' : 'warn'; }});"></script>
   <link rel="stylesheet" href="static/css/style.css">
 </head>
 <body>
@@ -42,7 +45,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></svg>
         Code <em>soon</em>
       </span>
-      <a class="btn" href="https://huggingface.co/SRL-shared/dvd" target="_blank" rel="noopener">
+      <a class="btn" href="https://huggingface.co/collections/chomeed/dvd-6acf4093c7708d288bf0c223" target="_blank" rel="noopener">
         <span class="hf" aria-hidden="true">🤗</span>
         Models
       </a>
@@ -53,9 +56,9 @@
 <div class="layout">
 
   <nav class="sidebar" aria-label="Sections">
-    <p class="sidebar-label">On this page</p>
+    <p class="sidebar-label">Contents</p>
     <ul>
-      <li><a href="#abstract" class="is-active">Abstract</a></li>
+      <li><a href="#overview" class="is-active">Overview</a></li>
       <li><a href="#method">Method</a></li>
       <li><a href="#experiments">Experiments</a></li>
       <li><a href="#citation">Citation</a></li>
@@ -64,10 +67,8 @@
 
   <main class="container">
 
-    <!-- ============================ Abstract ============================ -->
-    <section id="abstract">
-      <h2 class="section-title">Abstract</h2>
-
+    <!-- ===================== Abstract: first on the page, without a heading ===================== -->
+    <section id="abstract" class="untitled" aria-label="Abstract">
       <p class="abstract">
         Pretrained imitation policies can solve complex manipulation tasks, yet small errors can still cause failure in precise manipulation.
         Online reinforcement learning (RL) can correct such failures, but most policy refinement methods rely on Q-functions whose offline
@@ -83,9 +84,9 @@
       </p>
     </section>
 
-    <!-- ============================= Method ============================= -->
-    <section id="method">
-      <h2 class="section-title">Method</h2>
+    <!-- ============================ Overview ============================ -->
+    <section id="overview">
+      <h2 class="section-title">Overview</h2>
 
       <div class="statement problem">
         <p><strong>Problem.</strong> Online refinement tries actions close to the base policy's. With sparse rewards, a Q-function gets one outcome
@@ -98,16 +99,21 @@
         The policy follows the gradient of their composition, in place of the gradient of a Q-function.</p>
       </div>
 
-      <figure class="explainer">
-        <video id="explainer-video" class="framed" controls muted playsinline preload="metadata" poster="static/videos/explainer.jpg" width="1280" height="720">
-          <source src="static/videos/explainer.webm" type="video/webm">
-          <source src="static/videos/explainer.mp4" type="video/mp4">
+      <figure class="paper-video" id="video">
+        <video controls playsinline preload="metadata" poster="static/videos/paper_video.jpg" width="1280" height="720">
+          <source src="static/videos/paper_video.webm" type="video/webm">
+          <source src="static/videos/paper_video.mp4" type="video/mp4">
         </video>
-        <figcaption>
-          <strong>Why the evaluator is split in two.</strong> A Q-function learns from one outcome per rollout, while the dynamics model learns from every transition
-          and the value model from every visited state. The trails and the shading are a schematic.
-        </figcaption>
       </figure>
+    </section>
+
+    <!-- ============================= Method ============================= -->
+    <section id="method">
+      <h2 class="section-title">Method</h2>
+
+      <!-- mdemo:start -->
+      <!-- the four-step walkthrough is in the narrated video (Overview) since 2026-12-29; tools/method_demo/install.py puts it back here -->
+      <!-- mdemo:end -->
 
       <figure class="method-figure">
         <div class="method-inline" data-info="method-info">
@@ -480,12 +486,53 @@
 </svg>
 <!-- method-svg:end -->
         </div>
-        <figcaption>
-          <strong>Initialization</strong> (left). The value model is distilled from RoboMeter task progress, and the dynamics model is adapted on offline rollouts.
-          <strong>Online RL</strong> (right). The policy is updated through the value of the predicted state, in place of a Q-function, and both models keep learning.
+        <figcaption class="split-caption">
+          <span><strong>Initialization.</strong> The value model is distilled from RoboMeter task progress, and the dynamics model is adapted on offline rollouts.</span>
+          <span><strong>Online RL.</strong> The policy is updated through the value of the predicted state, in place of a Q-function, and both models keep learning.</span>
         </figcaption>
-        <p class="hotspot-info" id="method-info" aria-live="polite"><strong>Hover over a part of the figure,</strong> or tap it, to highlight it.</p>
+        <p class="hotspot-info" id="method-info" aria-live="polite"><strong>Hover over the figure</strong> for more detail.</p>
       </figure>
+
+      <div class="eq-blocks">
+        <div class="eq-block">
+          <h4><span class="eq-num">1</span>Dynamics–Value Decomposition</h4>
+          <p class="eq">\(\displaystyle S_{\mathrm{DV}}(s_t,\mathbf{a}_t)=V_\phi\big(f_\psi(z_t,\mathbf{a}_t)\big)\)</p>
+          <p class="why">DVD learns where an action chunk leads with a dynamics model and how valuable that state is with a value model, and scores the chunk by the value of the predicted state. A direct Q-function has to learn both at once from return labels, so for a nearby chunk that was never executed it must extrapolate both.</p>
+        </div>
+        <div class="eq-block">
+          <h4><span class="eq-num">2</span>One-Step Latent Dynamics Model</h4>
+          <div class="eq-side">
+            <div class="eq-col">
+              <p class="eq">\(\displaystyle \mathcal{L}_{\mathrm{dyn}}=\mathbb{E}\big\lVert f_\psi(z_t,\mathbf{a}_t)-z_{t+H}\big\rVert^2\)</p>
+              <p class="eq">\(\displaystyle z_t=e(s_t)\)</p>
+            </div>
+            <!-- part2-flow:start -->
+            <figure class="dyn-flow"><svg viewBox="0 0 544 110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Example from a held-out Threading-D0 rollout, as a flow chart: the camera image goes through the frozen DINOv2 encoder e to the feature map z t. The dynamics model f psi takes z t and the action chunk a t and predicts the feature map one chunk ahead, shown next to the actual map at that time."><defs><marker id="df-ink" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto"><path d="M0 0.6L10 5L0 9.4L2.4 5z" fill="#2b2f36"/></marker></defs><clipPath id="df-c0"><rect x="6" y="28" width="60" height="60" rx="4"/></clipPath><image href="static/images/dino_ex_camera.jpg" x="6" y="28" width="60" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#df-c0)"/><rect x="6" y="28" width="60" height="60" rx="4" fill="none" stroke="#c8d2dd" stroke-width="1.3"/><path d="M66 58L94.1 58" fill="none" stroke="#2b2f36" stroke-width="1.9" marker-end="url(#df-ink)"/><rect x="96" y="43" width="64" height="30" rx="5" fill="#eef1f5" stroke="#c8d2dd" stroke-width="1.3"/><text class="lab" x="128" y="62.4" text-anchor="middle" font-size="12.5" style="fill:#2b2f36">DINOv2</text><path d="M160 58L188.1 58" fill="none" stroke="#2b2f36" stroke-width="1.9" marker-end="url(#df-ink)"/><clipPath id="df-c1"><rect x="190" y="28" width="60" height="60" rx="4"/></clipPath><image href="static/images/dino_ex_z_now.png" x="190" y="28" width="60" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#df-c1)" class="px"/><rect x="190" y="28" width="60" height="60" rx="4" fill="none" stroke="#c8d2dd" stroke-width="1.3"/><path d="M250 58L278.1 58" fill="none" stroke="#2b2f36" stroke-width="1.9" marker-end="url(#df-ink)"/><rect x="280" y="43" width="78" height="30" rx="5" fill="#fbe4eb" stroke="#e24d7a" stroke-width="1.7"/><text x="319" y="62.6" text-anchor="middle" font-size="14" style="fill:#2b2f36"><tspan class="mi">f</tspan><tspan class="mi" dy="3.2" font-size="9.5">ψ</tspan><tspan class="mr" dy="-3.2">(</tspan><tspan class="mi">z</tspan><tspan class="mi" dy="3.2" font-size="9.5">t</tspan><tspan class="mr" dy="-3.2">, </tspan><tspan class="mb">a</tspan><tspan class="mi" dy="3.2" font-size="9.5">t</tspan><tspan class="mr" dy="-3.2">)</tspan></text><text x="319" y="11" text-anchor="middle" font-size="13.5" style="fill:#2b2f36"><tspan class="mb">a</tspan><tspan class="mi" dy="3.2" font-size="9">t</tspan></text><path d="M319 17L319 41.1" fill="none" stroke="#2b2f36" stroke-width="1.9" marker-end="url(#df-ink)"/><path d="M358 58L386.1 58" fill="none" stroke="#2b2f36" stroke-width="1.9" marker-end="url(#df-ink)"/><clipPath id="df-c2"><rect x="388" y="28" width="60" height="60" rx="4"/></clipPath><image href="static/images/dino_ex_z_pred.png" x="388" y="28" width="60" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#df-c2)" class="px"/><rect x="388" y="28" width="60" height="60" rx="4" fill="none" stroke="#c8d2dd" stroke-width="1.3"/><text class="mr" x="463" y="64.5" text-anchor="middle" font-size="19" style="fill:#2b2f36">≈</text><clipPath id="df-c3"><rect x="478" y="28" width="60" height="60" rx="4"/></clipPath><image href="static/images/dino_ex_z_next.png" x="478" y="28" width="60" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#df-c3)" class="px"/><rect x="478" y="28" width="60" height="60" rx="4" fill="none" stroke="#c8d2dd" stroke-width="1.3"/><text x="36" y="103" text-anchor="middle" font-size="10.5" style="fill:#667085">camera image</text><text x="128" y="103" text-anchor="middle" font-size="10.5" style="fill:#667085">encoder <tspan class="mi">e</tspan></text><text x="220" y="103" text-anchor="middle" font-size="10.5" style="fill:#667085">features <tspan class="mi">z</tspan><tspan class="mi" dy="2.4" font-size="7.6">t</tspan></text><text x="319" y="103" text-anchor="middle" font-size="10.5" style="fill:#667085">dynamics model</text><text x="427" y="103" text-anchor="end" font-size="10.5" style="fill:#667085">predicted</text><text x="430" y="103" text-anchor="start" font-size="10.5" style="fill:#667085"><tspan class="mi">z</tspan><tspan class="mi" dy="2.4" font-size="7.6">t</tspan><tspan class="mr" font-size="7.6">+</tspan><tspan class="mi" font-size="7.6">H</tspan></text><path d="M430.7 97.4L432.9 95.3L435.1 97.4" fill="none" stroke="#667085" stroke-width="0.8" stroke-linejoin="round"/><text x="508" y="103" text-anchor="middle" font-size="10.5" style="fill:#667085">actual <tspan class="mi">z</tspan><tspan class="mi" dy="2.4" font-size="7.6">t</tspan><tspan class="mr" font-size="7.6">+</tspan><tspan class="mi" font-size="7.6">H</tspan></text></svg></figure>
+            <!-- part2-flow:end -->
+          </div>
+          <p class="why">The model works in the feature space of a frozen DINOv2 encoder and predicts one action chunk ahead. It needs no reward or return label, so every transition of a successful or a failed rollout is supervision.</p>
+        </div>
+        <div class="eq-block">
+          <h4><span class="eq-num">3</span>State-Value Model</h4>
+          <p class="eq">\(\displaystyle \mathcal{L}_{\mathrm{prog}}=\mathbb{E}\big[\big(V_\phi(z)-\hat{\rho}\big)^2\big]\)</p>
+          <p class="why">RoboMeter labels every frame with task progress \(\hat{\rho}\), so the value model starts as a dense scorer of observed and predicted states \(z\). Online, TD learning calibrates it to environment returns.</p>
+        </div>
+        <div class="eq-block">
+          <h4><span class="eq-num">4</span>Online Policy Refinement</h4>
+          <!-- part4:start -->
+          <div class="eq-side">
+            <div class="eq-col">
+              <p class="eq">\(\displaystyle \begin{aligned}\mathcal{L}_{\mathrm{actor}}&=-\,\mathbb{E}\big[V_\phi\big(f_\psi(z_t,\mathbf{a}_t)\big)\big]\\&=-\,\mathbb{E}\big[S_{\mathrm{DV}}(s_t,\mathbf{a}_t)\big]\end{aligned}\)</p>
+            </div>
+            <div class="refine-pair">
+              <figure><svg viewBox="0 0 240 70" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DICE-RL: the frozen base policy pi of s proposes several action chunks a base, the trained residual policy pi res of s and a base adds a correction to each, each result a is scored by the value of the predicted state, the best one is executed, and the gradient of that value trains the residual policy."><defs><marker id="rf-2b2f36" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto"><path d="M0 0.6L10 5L0 9.4L2.4 5z" fill="#2b2f36"/></marker><marker id="rf-e24d7a" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto"><path d="M0 0.6L10 5L0 9.4L2.4 5z" fill="#e24d7a"/></marker><marker id="rf-s" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0.6L10 5L0 9.4L2.4 5z" fill="#2b2f36"/></marker></defs><rect x="2" y="11" width="42" height="24" rx="5" fill="#eef1f5" stroke="#c8d2dd" stroke-width="1.3"/><text x="23" y="26.8" text-anchor="middle" font-size="13.5" style="fill:#2b2f36"><tspan class="mi">π</tspan><tspan class="mr">(</tspan><tspan class="mi">s</tspan><tspan class="mr">)</tspan></text><path d="M44 23L98.3 23" fill="none" stroke="#2b2f36" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#rf-2b2f36)"/><text x="72" y="16" text-anchor="middle" font-size="13" style="fill:#2b2f36"><tspan class="mb">a</tspan><tspan class="mr" dy="3.2" font-size="8.8">base</tspan><tspan dx="3.5" dy="-3.2" font-size="10.5" style="fill:#2b2f36">×</tspan><tspan class="mi" font-size="11" style="fill:#2b2f36">N</tspan></text><path d="M116 23L160.3 23" fill="none" stroke="#2b2f36" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#rf-2b2f36)"/><text x="139" y="16" text-anchor="middle" font-size="13" style="fill:#2b2f36"><tspan class="mb">a</tspan><tspan dx="3.5" font-size="10.5" style="fill:#2b2f36">×</tspan><tspan class="mi" font-size="11" style="fill:#2b2f36">N</tspan></text><circle cx="108" cy="23" r="8" fill="#ffffff" stroke="#2b2f36" stroke-width="1.5"/><path d="M104 23H112M108 19V27" stroke="#2b2f36" stroke-width="1.5"/><rect x="162" y="10" width="76" height="26" rx="5" fill="#fbe4eb" stroke="#e24d7a" stroke-width="1.7"/><text x="200" y="26.4" text-anchor="middle" font-size="13.5" style="fill:#2b2f36"><tspan class="mi">V</tspan><tspan class="mi" dy="3.2" font-size="9">ϕ</tspan><tspan class="mr" dy="-3.2">(</tspan><tspan class="mi">f</tspan><tspan class="mi" dy="3.2" font-size="9">ψ</tspan><tspan class="mr" dy="-3.2">(</tspan><tspan class="mi">s</tspan><tspan class="mr">, </tspan><tspan class="mb">a</tspan><tspan class="mr">))</tspan></text><rect x="67" y="43" width="82" height="24" rx="5" fill="#ffffff" stroke="#2b2f36" stroke-width="1.8"/><text x="108" y="58.2" text-anchor="middle" font-size="13.5" style="fill:#2b2f36"><tspan class="mi">π</tspan><tspan class="mr" dy="3.2" font-size="8.8">res</tspan><tspan class="mr" dy="-3.2">(</tspan><tspan class="mi">s</tspan><tspan class="mr">, </tspan><tspan class="mb">a</tspan><tspan class="mr" dy="3.2" font-size="8.8">base</tspan><tspan class="mr" dy="-3.2">)</tspan></text><path d="M108 43L108 32.7" fill="none" stroke="#2b2f36" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#rf-2b2f36)"/><path d="M200 36L200 55L150.7 55" fill="none" stroke="#e24d7a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#rf-e24d7a)"/></svg><figcaption>DICE-RL<span class="note">training: mean over \(N=4\) candidates<br>execution: best of \(N=16\)</span></figcaption></figure>
+              <figure><svg viewBox="0 0 240 70" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DSRL: the trained noise policy pi w of s chooses a noise w, the frozen base policy pi of s and w decodes it into the action chunk a, the chunk is scored by the value of the predicted state, and the gradient of that value trains the noise policy."><defs><marker id="rf-2b2f36" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto"><path d="M0 0.6L10 5L0 9.4L2.4 5z" fill="#2b2f36"/></marker><marker id="rf-e24d7a" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto"><path d="M0 0.6L10 5L0 9.4L2.4 5z" fill="#e24d7a"/></marker><marker id="rf-s" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0.6L10 5L0 9.4L2.4 5z" fill="#2b2f36"/></marker></defs><rect x="2" y="11" width="48" height="24" rx="5" fill="#ffffff" stroke="#2b2f36" stroke-width="1.8"/><text x="26" y="26.4" text-anchor="middle" font-size="13.5" style="fill:#2b2f36"><tspan class="mi">π</tspan><tspan class="mi" dy="3.2" font-size="8.8">w</tspan><tspan class="mr" dy="-3.2">(</tspan><tspan class="mi">s</tspan><tspan class="mr">)</tspan></text><path d="M50 23L78.3 23" fill="none" stroke="#2b2f36" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#rf-2b2f36)"/><text x="65" y="16" text-anchor="middle" font-size="13" style="fill:#2b2f36"><tspan class="mi">w</tspan></text><rect x="80" y="11" width="54" height="24" rx="5" fill="#eef1f5" stroke="#c8d2dd" stroke-width="1.3"/><text x="107" y="26.8" text-anchor="middle" font-size="13.5" style="fill:#2b2f36"><tspan class="mi">π</tspan><tspan class="mr">(</tspan><tspan class="mi">s</tspan><tspan class="mr">, </tspan><tspan class="mi">w</tspan><tspan class="mr">)</tspan></text><path d="M134 23L160.3 23" fill="none" stroke="#2b2f36" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#rf-2b2f36)"/><text x="148" y="16" text-anchor="middle" font-size="13" style="fill:#2b2f36"><tspan class="mb">a</tspan></text><rect x="162" y="10" width="76" height="26" rx="5" fill="#fbe4eb" stroke="#e24d7a" stroke-width="1.7"/><text x="200" y="26.4" text-anchor="middle" font-size="13.5" style="fill:#2b2f36"><tspan class="mi">V</tspan><tspan class="mi" dy="3.2" font-size="9">ϕ</tspan><tspan class="mr" dy="-3.2">(</tspan><tspan class="mi">f</tspan><tspan class="mi" dy="3.2" font-size="9">ψ</tspan><tspan class="mr" dy="-3.2">(</tspan><tspan class="mi">s</tspan><tspan class="mr">, </tspan><tspan class="mb">a</tspan><tspan class="mr">))</tspan></text><path d="M200 36L200 55L26 55L26 36.7" fill="none" stroke="#e24d7a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#rf-e24d7a)"/></svg><figcaption>DSRL<span class="note">the decoded chunk is executed</span></figcaption></figure>
+            </div>
+          </div>
+          <p class="why">DICE-RL trains a residual policy \(\pi_{\mathrm{res}}\) that corrects the chunk \(\mathbf{a}_{\mathrm{base}}\) of the frozen base policy \(\pi\), and DSRL trains a noise policy \(\pi_w\) whose output \(w\) the base policy decodes. In both, the trained policy is updated by the gradient of the predicted state's value (dashed), and the rest of the method stays as it is.</p>
+          <!-- part4:end -->
+        </div>
+      </div>
     </section>
 
     <!-- =========================== Experiments ========================== -->
@@ -553,11 +600,17 @@
         Each clip is a successful episode, and the inset in the real-world clips is the wrist camera.
       </p>
 
+      <dl class="step-grid setup">
+        <dt>Base policy</dt><dd>a flow-based <a class="ref" href="https://arxiv.org/abs/2410.10088" target="_blank" rel="noopener">DiT</a> policy trained on demonstrations: 1,000 per MimicGen task, 1,200 for LiftPegUpright, about 50 per real-world task.</dd>
+        <dt>Refinement</dt><dd><a class="ref" href="https://zhanyisun.github.io/dice.rl.2026/" target="_blank" rel="noopener">DICE-RL</a> adds a residual to the action chunk, and <a class="ref" href="https://diffusion-steering.github.io" target="_blank" rel="noopener">DSRL</a> steers the policy&rsquo;s input noise. The base policy stays frozen.</dd>
+        <dt>Compared</dt><dd>each method with its own Q-function (Direct-Q), or with DVD in its place and nothing else changed.</dd>
+      </dl>
+
       <!-- Q1 -->
       <h3 class="question"><span class="q-num">1</span>Does DVD improve online sample efficiency over direct Q-function learning?</h3>
 
       <figure>
-        <a href="static/images/sim_results.png" target="_blank" rel="noopener" title="Open at full size"><span class="draw" id="draw-sim_results" data-draw="sim_results"><img src="static/images/sim_results.png" width="1663" height="690" alt="Success rate over 600k environment steps for DSRL (top row) and DICE-RL (bottom row) on the four MimicGen tasks and LiftPegUpright. DVD in pink, Direct-Q in blue, base policy dotted."></span></a>
+        <a href="static/images/sim_results.png?v=1228d" target="_blank" rel="noopener" title="Open at full size"><span class="draw" id="draw-sim_results" data-draw="sim_results"><img src="static/images/sim_results.png?v=1228d" width="2400" height="978" alt="Success rate over 600k environment steps for DSRL (top row) and DICE-RL (bottom row) on the four MimicGen tasks and LiftPegUpright. DVD in pink, Direct-Q in blue, base policy dotted."></span></a>
         <figcaption>
           <strong>Online refinement in simulation.</strong> Success rate for DSRL (top) and DICE-RL (bottom), 100 evaluation episodes per checkpoint.
           Shading is one standard deviation over three seeds, and the dotted line is the base policy.
@@ -587,12 +640,70 @@
       </div>
       <p class="caption table-caption" id="sim-caption" hidden>Final success rate (%) at 600k environment steps, mean over three seeds on MimicGen. LiftPegUpright starts from in-distribution initial states.</p>
 
+      <h4 class="sub">Rollouts</h4>
+      <div class="rollouts" data-views>
+        <div class="ctl-grid">
+          <span class="ctl-label" id="sim-roll-task">Task</span>
+          <div class="ctl-chips" role="group" aria-labelledby="sim-roll-task">
+            <button class="chip is-active" type="button" aria-pressed="true" data-player="rollout-video" data-base="static/videos/rollout_square_d0" data-base-dsrl="static/videos/rollout_square_d0_dsrl" data-feat="static/videos/dino_square_d0" data-size="1376x448">Square-D0</button>
+            <button class="chip" type="button" aria-pressed="false" data-player="rollout-video" data-base="static/videos/rollout_square_d1" data-base-bon="static/videos/rollout_square_d1_bon" data-base-dsrl="static/videos/rollout_square_d1_dsrl" data-feat="static/videos/dino_square_d1" data-size="1376x448">Square-D1</button>
+            <button class="chip" type="button" aria-pressed="false" data-player="rollout-video" data-base="static/videos/rollout_hammer_cleanup_d1" data-base-dsrl="static/videos/rollout_hammer_cleanup_d1_dsrl" data-feat="static/videos/dino_hammer_cleanup_d1" data-size="1376x448">HammerCleanup-D1</button>
+            <button class="chip" type="button" aria-pressed="false" data-player="rollout-video" data-base="static/videos/rollout_threading_d0" data-base-dsrl="static/videos/rollout_threading_d0_dsrl" data-feat="static/videos/dino_threading_d0" data-size="1376x448">Threading-D0</button>
+            <button class="chip" type="button" aria-pressed="false" data-player="rollout-video" data-base="static/videos/rollout_lift_peg_upright" data-feat="static/videos/dino_lift_peg_upright" data-size="1376x448">LiftPegUpright</button>
+          </div>
+          <span class="ctl-label" id="sim-roll-method">Method</span>
+          <div class="ctl-chips" role="group" aria-labelledby="sim-roll-method">
+            <button class="chip is-active" type="button" aria-pressed="true" data-method="dicerl" data-name="DICE-RL">DICE-RL</button>
+            <button class="chip" type="button" aria-pressed="false" data-method="dsrl" data-name="DSRL" disabled>DSRL</button>
+          </div>
+          <span class="ctl-label" id="sim-roll-overlay">Overlay</span>
+          <div class="ctl-chips" role="group" aria-labelledby="sim-roll-overlay">
+            <button class="chip is-active" type="button" aria-pressed="true" data-overlay-set="off">Off</button>
+            <button class="chip" type="button" aria-pressed="false" data-overlay-set="on" disabled>Action sampling</button>
+          </div>
+          <span class="ctl-label" id="sim-roll-view">View</span>
+          <div class="ctl-chips" role="group" aria-labelledby="sim-roll-view">
+            <button class="chip is-active" type="button" aria-pressed="true" data-view="rollout">Rollout</button>
+            <button class="chip" type="button" aria-pressed="false" data-view="feat">DINOv2 features (DVD)</button>
+          </div>
+        </div>
+        <div data-view-pane="rollout">
+          <video id="rollout-video" controls muted playsinline preload="metadata" poster="static/videos/rollout_square_d0.jpg" width="1376" height="448">
+            <source src="static/videos/rollout_square_d0.webm" type="video/webm">
+            <source src="static/videos/rollout_square_d0.mp4" type="video/mp4">
+          </video>
+          <div class="video-captions when-trio">
+            <span>Base policy</span>
+            <span><span class="dot q"></span><span data-method-name>DICE-RL</span>+Q</span>
+            <span><span class="dot dvd"></span><span data-method-name>DICE-RL</span>+DVD (ours)</span>
+          </div>
+          <p class="caption">
+            <span class="when-trio when-plain"><strong>Three policies on the same evaluation scene.</strong> Scenes chosen where <span data-method-name>DICE-RL</span>+DVD succeeds and the other two fail.</span>
+            <span class="when-overlay"><strong>The same scene with the action sampling drawn in.</strong> The clip pauses at every decision.
+              <span class="only-dicerl">Grey: the 16 action chunks the base policy proposes there. Colour: the chunk that is executed, the candidate the evaluator ranks first.</span>
+              <span class="only-dsrl">Grey: 16 action chunks the base policy produces from random noise. Colour: the chunk it produces from the noise that DSRL chose, which is the one executed.</span>
+              A chunk is drawn as the gripper path it commands, enlarged 4×.</span>
+            <span class="when-solo"><strong>One base-policy rollout,</strong> seen by both cameras.</span>
+          </p>
+        </div>
+        <div data-view-pane="feat" hidden>
+          <video class="feat-video" controls muted loop playsinline preload="none" poster="static/videos/dino_square_d0.jpg" width="1202" height="530">
+            <source src="static/videos/dino_square_d0.webm" type="video/webm">
+            <source src="static/videos/dino_square_d0.mp4" type="video/mp4">
+          </video>
+          <p class="caption">
+            <strong>What the dynamics model predicts</strong> on a rollout it was not trained on: camera, current features, the features predicted
+            one action chunk (8 steps) ahead, the actual features at that time, and their difference per patch.
+          </p>
+        </div>
+      </div>
+
 
       <!-- Q2 -->
       <h3 class="question"><span class="q-num">2</span>Does this benefit transfer to real-world manipulation?</h3>
 
-      <figure class="narrow">
-        <span class="draw" id="draw-real_results" data-draw="real_results"><img src="static/images/real_results.png" width="1170" height="635" alt="Moving-average success rate during online refinement on real-world Peg Insertion and USB Hub Insertion, for DICE-RL+DVD, DICE-RL+Q and the base policy."></span>
+      <figure class="narrow smaller">
+        <span class="draw" id="draw-real_results" data-draw="real_results"><img src="static/images/real_results.png?v=1228d" width="1388" height="635" alt="Moving-average success rate during online refinement on real-world Peg Insertion and USB Hub Insertion, for DICE-RL+DVD, DICE-RL+Q and the base policy."></span>
         <figcaption>
           <strong>Online refinement on a real robot.</strong> Success rate as a trailing 20-episode moving average. The dotted line is the base policy.
         </figcaption>
@@ -604,73 +715,71 @@
       </p>
 
       <h4 class="sub">Rollouts</h4>
-      <p class="grid-label">Simulation</p>
-      <div class="rollouts">
-        <div class="selector" role="tablist" aria-label="Task">
-          <button class="chip is-active" data-player="rollout-video" data-base="static/videos/rollout_square_d0" role="tab" aria-selected="true">Square-D0</button>
-          <button class="chip" data-player="rollout-video" data-base="static/videos/rollout_threading_d0" role="tab" aria-selected="false">Threading-D0</button>
-          <button class="chip" data-player="rollout-video" data-base="static/videos/rollout_hammer_cleanup_d1" role="tab" aria-selected="false">HammerCleanup-D1</button>
+      <div class="rollouts" data-views>
+        <div class="ctl-grid">
+          <span class="ctl-label" id="real-roll-task">Task</span>
+          <div class="ctl-chips" role="group" aria-labelledby="real-roll-task">
+            <button class="chip is-active" type="button" aria-pressed="true" data-player="real-dvd,real-q" data-base="static/videos/real_peg_dvd,static/videos/real_peg_q" data-notes="real-dvd-note=Picks up the peg and inserts it into the hole.|real-q-note=The peg ends up lying on the board, and the gripper reaches the hole without it." data-feat="static/videos/dino_peg_insertion">Peg Insertion</button>
+            <button class="chip" type="button" aria-pressed="false" data-player="real-dvd,real-q" data-base="static/videos/real_usb_dvd,static/videos/real_usb_q" data-notes="real-dvd-note=Picks up the USB hub and inserts it.|real-q-note=Fails to pick up the USB hub." data-feat="static/videos/dino_usb_hub_insertion">USB Hub Insertion</button>
+          </div>
+          <span class="ctl-label" id="real-roll-view">View</span>
+          <div class="ctl-chips" role="group" aria-labelledby="real-roll-view">
+            <button class="chip is-active" type="button" aria-pressed="true" data-view="rollout">Rollout</button>
+            <button class="chip" type="button" aria-pressed="false" data-view="feat">DINOv2 features (DVD)</button>
+          </div>
         </div>
-        <video id="rollout-video" controls muted playsinline preload="metadata" poster="static/videos/rollout_square_d0.jpg" width="1376" height="448">
-          <source src="static/videos/rollout_square_d0.webm" type="video/webm">
-          <source src="static/videos/rollout_square_d0.mp4" type="video/mp4">
-        </video>
-        <div class="video-captions">
-          <span>Base policy</span>
-          <span><span class="dot q"></span>DICE-RL+Q</span>
-          <span><span class="dot dvd"></span>DICE-RL+DVD (ours)</span>
+        <div data-view-pane="rollout">
+          <div class="clip-pair">
+            <figure class="clip">
+              <video id="real-q" controls muted playsinline preload="metadata" poster="static/videos/real_peg_q.jpg" width="864" height="432">
+                <source src="static/videos/real_peg_q.webm" type="video/webm">
+                <source src="static/videos/real_peg_q.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <figure class="clip">
+              <video id="real-dvd" controls muted playsinline preload="metadata" poster="static/videos/real_peg_dvd.jpg" width="864" height="432">
+                <source src="static/videos/real_peg_dvd.webm" type="video/webm">
+                <source src="static/videos/real_peg_dvd.mp4" type="video/mp4">
+              </video>
+            </figure>
+          </div>
+          <div class="video-captions two">
+            <span><span class="dot q"></span>DICE-RL+Q</span>
+            <span><span class="dot dvd"></span>DICE-RL+DVD (ours)</span>
+          </div>
+          <p class="caption">
+            <strong>One late-training episode of each method,</strong> a failure for DICE-RL+Q and a success for DICE-RL+DVD. Side and wrist cameras. The runs stored one frame per decision, every 0.8&nbsp;s, played here at 4× speed.
+          </p>
         </div>
-        <p class="caption">
-          <strong>Three policies on the same evaluation scene.</strong> Scenes chosen where DICE-RL+DVD succeeds and the other two fail.
-        </p>
-      </div>
-
-      <p class="grid-label">Real world</p>
-      <div class="rollouts">
-        <div class="selector" role="tablist" aria-label="Task">
-          <button class="chip is-active" data-player="real-dvd,real-q" data-base="static/videos/real_peg_dvd,static/videos/real_peg_q" data-notes="real-dvd-note=Picks up the peg and inserts it into the hole.|real-q-note=Brings the peg to the hole but does not insert it." role="tab" aria-selected="true">Peg Insertion</button>
-          <button class="chip" data-player="real-dvd,real-q" data-base="static/videos/real_usb_dvd,static/videos/real_usb_q" data-notes="real-dvd-note=Picks up the USB hub and inserts it.|real-q-note=Fails to pick up the USB hub." role="tab" aria-selected="false">USB Hub Insertion</button>
+        <div data-view-pane="feat" hidden>
+          <video class="feat-video" controls muted loop playsinline preload="none" poster="static/videos/dino_peg_insertion.jpg" width="1202" height="530">
+            <source src="static/videos/dino_peg_insertion.webm" type="video/webm">
+            <source src="static/videos/dino_peg_insertion.mp4" type="video/mp4">
+          </video>
+          <p class="caption">
+            <strong>What the dynamics model predicts</strong> on a rollout it was not trained on: camera, current features, the features predicted
+            one action chunk (8 steps) ahead, the actual features at that time, and their difference per patch.
+          </p>
         </div>
-        <div class="clip-pair">
-          <figure class="clip">
-            <div class="clip-head"><span><span class="dot q"></span>DICE-RL+Q</span><span class="badge fail">✗ failure</span></div>
-            <video id="real-q" controls muted playsinline preload="metadata" poster="static/videos/real_peg_q.jpg" width="864" height="432">
-              <source src="static/videos/real_peg_q.webm" type="video/webm">
-              <source src="static/videos/real_peg_q.mp4" type="video/mp4">
-            </video>
-            <p class="clip-note" id="real-q-note">Brings the peg to the hole but does not insert it.</p>
-          </figure>
-          <figure class="clip">
-            <div class="clip-head"><span><span class="dot dvd"></span>DICE-RL+DVD (ours)</span><span class="badge ok">✓ success</span></div>
-            <video id="real-dvd" controls muted playsinline preload="metadata" poster="static/videos/real_peg_dvd.jpg" width="864" height="432">
-              <source src="static/videos/real_peg_dvd.webm" type="video/webm">
-              <source src="static/videos/real_peg_dvd.mp4" type="video/mp4">
-            </video>
-            <p class="clip-note" id="real-dvd-note">Picks up the peg and inserts it into the hole.</p>
-          </figure>
-        </div>
-        <p class="caption">
-          <strong>One late-training episode of each method.</strong> Side and wrist cameras. The runs stored one frame per decision, every 0.8&nbsp;s, played here at 4× speed.
-        </p>
       </div>
 
       <!-- Q3 -->
-      <h3 class="question"><span class="q-num">3</span>Does DVD remain more reliable than a direct Q-function outside the offline data?</h3>
+      <h3 class="question" id="q3"><span class="q-num">3</span>Does DVD remain more reliable than a direct Q-function outside the offline data?</h3>
 
-      <div class="glance">
+      <div class="glance lean">
         <div class="panel">
           <h4 class="sub">Unseen object positions</h4>
           <p>LiftPegUpright with the peg up to 2.4&nbsp;cm beyond the demonstrated range along x.</p>
           <div class="legend"><span style="--c:#c6ccd4">Base policy</span><span style="--c:#6389de">Direct-Q</span><span style="--c:#e24d7a">DVD (ours)</span></div>
-          <div class="bars" data-bars='{"max":100,"unit":"%","width":440,"height":290,"label":"Final success rate on LiftPegUpright from OOD initial states","groups":["DSRL","DICE-RL"],"series":[{"name":"Base policy","color":"#c6ccd4","values":[3.5,3.5]},{"name":"Direct-Q","color":"#6389de","values":[10.3,80.3]},{"name":"DVD (ours)","color":"#e24d7a","values":[46.3,84.0]}]}'></div>
+          <div class="bars" data-bars='{"max":100,"unit":"%","width":290,"height":300,"label":"Final success rate on LiftPegUpright from OOD initial states","groups":["DSRL","DICE-RL"],"series":[{"name":"Base policy","color":"#c6ccd4","values":[3.5,3.5]},{"name":"Direct-Q","color":"#6389de","values":[10.3,80.3]},{"name":"DVD (ours)","color":"#e24d7a","values":[46.3,84.0]}]}'></div>
           <p class="caption">Final success rate (%) from out-of-distribution (OOD) initial states.</p>
         </div>
         <div class="panel">
-          <h4 class="sub">Unseen actions</h4>
+          <h4 class="sub">Ranking unseen actions</h4>
           <p>Do the evaluators rank shifted action chunks in the order of their true outcomes?</p>
-          <div class="legend"><span style="--c:#6389de">Direct-Q</span><span style="--c:#e24d7a">DVD (ours)</span></div>
-          <div class="bars" data-bars='{"max":0.8,"step":0.2,"decimals":2,"width":440,"height":290,"seq":450,"sepLast":true,"stagger":true,"label":"Pairwise ranking accuracy of DVD and Direct-Q on shifted action chunks, per task and over all tasks","ref":{"value":0.5,"label":"chance"},"groups":["Square-D0","Square-D1","HammerCleanup-D1","Threading-D0","All tasks"],"series":[{"name":"DSRL+Q","color":"#6389de","values":[0.542,0.501,0.369,0.49,0.488],"lo":[0.467,0.444,0.28,0.441,0.457],"hi":[0.616,0.558,0.46,0.54,0.519]},{"name":"DSRL+DVD","color":"#e24d7a","values":[0.638,0.547,0.543,0.637,0.598],"lo":[0.571,0.493,0.457,0.589,0.57],"hi":[0.702,0.598,0.63,0.683,0.627]}]}'></div>
-          <p class="caption">Pairwise ranking accuracy with 95% bootstrap confidence intervals. The dotted line is chance.</p>
+          <div class="legend"><span class="mk-dot" style="--c:#e24d7a">DSRL+DVD (ours)</span><span class="mk-tri" style="--c:#6389de">DSRL+Q</span></div>
+          <div class="bars" data-bars='{"max":0.8,"step":0.1,"decimals":2,"width":565,"height":336,"seq":450,"sepLast":true,"label":"Pairwise ranking accuracy of DSRL+DVD and DSRL+Q on shifted action chunks after 600k steps of DSRL, per task and over all tasks, with 95% confidence intervals","ref":{"value":0.5,"label":"chance"},"groups":["Square\nD0","Square\nD1","HammerCleanup\nD1","Threading\nD0","All tasks"],"series":[{"name":"DSRL+DVD","color":"#e24d7a","values":[0.638,0.547,0.543,0.637,0.598],"lo":[0.571,0.493,0.457,0.589,0.57],"hi":[0.702,0.598,0.63,0.683,0.627],"marker":"circle","ink":"#c93565"},{"name":"DSRL+Q","color":"#6389de","values":[0.542,0.501,0.369,0.49,0.488],"lo":[0.467,0.444,0.28,0.441,0.457],"hi":[0.616,0.558,0.46,0.54,0.519],"marker":"triangle","ink":"#4a6fcf"}],"type":"dots","min":0.2}'></div>
+          <p class="caption">Pairwise ranking accuracy after 600k steps of DSRL, with 95% bootstrap confidence intervals. The dotted line is chance.</p>
         </div>
       </div>
 
@@ -747,8 +856,8 @@
           <source src="static/videos/sweep_square_d0.mp4" type="video/mp4">
         </video>
         <p class="caption">
-          <strong>One sweep, step by step.</strong> Each candidate is rolled out 16 times, which gives its true success rate (bars).
-          The scores appear as the evaluators output them and are then stretched to [0, 1] within the sweep, which shows their order.
+          <strong>One sweep, step by step.</strong> Each candidate is rolled out 16 times, which gives its true success rate (bars, left axis).
+          The lines are the scores Direct-Q and DVD give the candidates, as the evaluators output them (right axis).
         </p>
       </div>
 
@@ -774,9 +883,28 @@
         We start the value model in three ways and keep everything else fixed: from RoboMeter task progress, from Monte Carlo returns
         of the offline rollouts, and from a random initialization.
       </p>
+      <div class="glance vinit">
+        <div class="panel">
+          <h4 class="sub">One pretraining objective, three targets</h4>
+          <div class="equation" data-terms="vinit-terms">\[\mathcal{L}_{\mathrm{prog}}(\phi)=\mathbb{E}\Big[\htmlClass{term-obs}{\big(V_\phi(z_{t+H})-\textcolor{#004085}{\hat{\rho}_{t+H}}\big)^2}+\htmlClass{term-pred}{\big(V_\phi(\hat{z}_{t+H})-\textcolor{#004085}{\hat{\rho}_{t+H}}\big)^2}\Big]\]</div>
+          <p class="term-info" id="vinit-terms" aria-live="polite">
+            <span data-term="hint">Hover over a term.</span>
+            <span data-term="obs" hidden><b>Observed next state.</b> The state the rollout actually reached.</span>
+            <span data-term="pred" hidden><b>Predicted next state.</b> The policy is refined through the value of predicted states, so the value model is trained on them too.</span>
+          </p>
+          <ul class="variants">
+            <li style="--c:#e24d7a"><b>RoboMeter progress (ours):</b> \(\textcolor{#004085}{\hat{\rho}_{t+H}}\) = progress of the state</li>
+            <li style="--c:#ec86a3"><b>Monte Carlo return:</b> return of the rollout in place of \(\textcolor{#004085}{\hat{\rho}_{t+H}}\)</li>
+            <li style="--c:#f5bfcd"><b>Random:</b> no pretraining</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4 class="sub">After online refinement</h4>
       <div class="legend"><span style="--c:#6389de">Direct-Q</span><span style="--c:#f5bfcd">DVD, random</span><span style="--c:#ec86a3">DVD, Monte Carlo return</span><span style="--c:#e24d7a">DVD, RoboMeter progress (ours)</span></div>
-      <div class="bars" data-bars='{"max":100,"unit":"%","label":"Average final success rate for three value initializations and Direct-Q","groups":["DICE-RL","DSRL"],"series":[{"name":"Direct-Q","color":"#6389de","values":[65.1,60.2]},{"name":"DVD, random","color":"#f5bfcd","values":[66.3,70.1]},{"name":"DVD, Monte Carlo return","color":"#ec86a3","values":[70.5,72.6]},{"name":"DVD, RoboMeter progress","color":"#e24d7a","values":[72.0,73.5]}]}'></div>
-      <p class="caption table-caption">Average final success rate (%) at 600k steps over the four MimicGen tasks.</p>
+      <div class="bars" id="bars-vinit" data-bars='{"max":100,"unit":"%","width":440,"height":300,"label":"Average final success rate for three value initializations and Direct-Q","groups":["DICE-RL","DSRL"],"series":[{"name":"Direct-Q","color":"#6389de","values":[65.1,60.2]},{"name":"DVD, random","color":"#f5bfcd","values":[66.3,70.1]},{"name":"DVD, Monte Carlo return","color":"#ec86a3","values":[70.5,72.6]},{"name":"DVD, RoboMeter progress","color":"#e24d7a","values":[72.0,73.5]}]}'></div>
+          <p class="caption">Average final success rate (%) at 600k steps over the four MimicGen tasks.</p>
+        </div>
+      </div>
 
       <p class="finding">
         Initializing the value model from RoboMeter progress gives the highest average success, 72.7%,
@@ -825,8 +953,6 @@
   <div class="container">
     <p>
       <a href="https://srl.snu.ac.kr/" target="_blank" rel="noopener">Scalable Robot Learning Lab</a>, Seoul National University.
-      Page layout inspired by the <a href="https://pd-perry.github.io/value-flows/" target="_blank" rel="noopener">Value Flows</a> and
-      <a href="https://yeonsumia.github.io/dcrl/" target="_blank" rel="noopener">DCRL</a> project pages.
     </p>
   </div>
 </footer>

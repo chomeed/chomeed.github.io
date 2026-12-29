@@ -1,20 +1,28 @@
 /* DVD project page.
-   Layout after the Value Flows and DCRL project pages. Colours after the SimVLA page
-   (white, cool grays, one blue) plus the two colours of the paper's figures:
-   pink for DVD and blue for Direct-Q. */
+   Layout after the Value Flows and DCRL project pages. Colours after the DCRL page
+   (yeonsumia.github.io/dcrl: white, pale blue-grey hero, grey text, navy accents).
+   The two colours of the paper's figures, pink for DVD and blue for Direct-Q, are kept
+   only where they stand for the methods: charts, legends, the method figure, the DVD table row. */
 
 :root {
   --page:          #ffffff;
-  --surface:       #f5f7f9;
-  --text:          #0b0f14;
-  --text-2:        #3c4653;
-  --text-3:        #6e7986;
-  --border:        #e4e8ed;
-  --border-strong: #ccd3db;
+  --hero:          #f3f7fb;   /* header band */
+  --hero-border:   rgba(0, 64, 133, 0.08);
+  --surface:       #f3f4f7;   /* boxes and panels */
+  --footer:        #f5f5f5;
+  --text:          #363636;   /* headings, bold text, dark controls */
+  --body:          #4a4a4a;   /* running text */
+  --text-2:        #526172;
+  --text-3:        #667085;
+  --border:        #e3e9f0;
+  --border-strong: #c8d2dd;
 
-  --accent:        #1f6feb;   /* links and controls */
-  --accent-dark:   #1657c4;
-  --accent-soft:   #eaf1fe;
+  --accent:        #004085;   /* navy: links, controls, markers */
+  --accent-dark:   #002b5e;
+  --accent-bright: #1a6fc4;   /* light end of the bar under section titles */
+  --accent-soft:   rgba(0, 64, 133, 0.08);
+  --accent-faint:  rgba(0, 64, 133, 0.05);
+  --venue:         #2c5aa0;
 
   --dvd:           #e24d7a;   /* DVD in every figure of the paper */
   --dvd-soft:      #fdeff4;
@@ -29,12 +37,13 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }           /* a click in Contents slides to the section (the user, 2026-12-29: "we slide not teleport") */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
   margin: 0;
   background: var(--page);
-  color: var(--text);
+  color: var(--body);
   font-family: var(--font-body);
   font-size: 17px;
   line-height: 1.65;
@@ -44,6 +53,8 @@ img, video { max-width: 100%; height: auto; display: block; }
 
 a { color: var(--accent); text-decoration: none; }
 a:hover { color: var(--accent-dark); text-decoration: underline; }
+h1, h2, h3, h4, strong, b, th, summary,
+.question, .sub, .plain-heading, .idea-title, .step-title, .howto-title { color: var(--text); }
 
 .container {
   width: 100%;
@@ -56,31 +67,27 @@ a:hover { color: var(--accent-dark); text-decoration: underline; }
 /* ------------------------------- Hero ------------------------------- */
 
 .hero {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--hero);
+  border-bottom: 1px solid var(--hero-border);
   padding: 56px 0 44px;
   text-align: center;
 }
 
 .paper-title {
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 4.4vw, 2.75rem);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.6rem, 3.6vw, 2.25rem);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
   margin: 0 auto;
   max-width: 21em;
   text-wrap: balance;
 }
-.paper-title .hl { color: var(--dvd); }
+.paper-title .hl { color: inherit; }   /* method name in the title: same colour as the rest of the title */
 
-/* author names: charcoal, with an underline that says "link" without the blue */
-.authors a {
-  color: #2b323c;
-  text-decoration: underline; text-decoration-color: var(--border-strong);
-  text-decoration-thickness: 1.5px; text-underline-offset: 5px;
-}
-.authors a:hover { color: var(--text); text-decoration-color: var(--dvd); }
+/* author names: charcoal, no underline (also not on hover) */
+.authors a { color: var(--text); text-decoration: none; }
+.authors a:hover { color: #111111; text-decoration: none; }
 .authors {
   font-family: var(--font-display);
   font-size: 1.25rem;
@@ -95,6 +102,7 @@ a:hover { color: var(--accent-dark); text-decoration: underline; }
 }
 .note { font-family: var(--font-display); font-size: 0.88rem; color: var(--text-3); margin: 6px 0 0; }
 .venue {
+  color: var(--venue);
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.05rem;
@@ -114,7 +122,7 @@ a:hover { color: var(--accent-dark); text-decoration: underline; }
   line-height: 1.3;
   border: 1px solid var(--text);
 }
-a.btn:hover { background: #2a323d; border-color: #2a323d; color: #ffffff; text-decoration: none; }
+a.btn:hover { background: #2f2f2f; border-color: #2f2f2f; color: #ffffff; text-decoration: none; }
 .btn svg { width: 17px; height: 17px; flex: none; }
 .btn .hf { font-size: 1.05rem; line-height: 1; }
 .btn.is-pending { background: transparent; color: var(--text-3); border-color: var(--border-strong); cursor: default; }
@@ -145,11 +153,15 @@ a.btn:hover { background: #2a323d; border-color: #2a323d; color: #ffffff; text-d
     display: block; padding: 6px 12px; border-left: 3px solid transparent;
     color: var(--text-2); font-size: 0.95rem;
   }
-  .sidebar a:hover { color: var(--text); text-decoration: none; background: var(--surface); }
-  .sidebar a.is-active { color: var(--text); font-weight: 600; border-left-color: var(--dvd); background: var(--surface); }
+  .sidebar a:hover { color: var(--accent); text-decoration: none; background: var(--accent-faint); }
+  .sidebar a.is-active { color: var(--accent); font-weight: 600; border-left-color: var(--accent); background: var(--accent-soft); }
 }
 
 section { padding: 56px 0 8px; scroll-margin-top: 16px; }
+section + section { border-top: 1px solid var(--border); margin-top: 44px; padding-top: 48px; }   /* a rule between sections */
+section.untitled { padding: 44px 0 0; }                                   /* the abstract: first on the page, without a heading */
+section.untitled .abstract { margin-bottom: 0; }
+section.untitled + section { border-top: 0; margin-top: 0; padding-top: 40px; }   /* no rule between the abstract and the Overview */
 
 .section-title {
   font-family: var(--font-display);
@@ -164,7 +176,7 @@ section { padding: 56px 0 8px; scroll-margin-top: 16px; }
 .section-title::after {
   content: ""; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
   width: 72px; height: 4px; border-radius: 2px;
-  background: linear-gradient(90deg, var(--q), var(--dvd));
+  background: linear-gradient(90deg, var(--accent-dark), var(--accent-bright));
 }
 
 p { margin: 0 0 18px; text-wrap: pretty; }
@@ -178,12 +190,12 @@ p { margin: 0 0 18px; text-wrap: pretty; }
   border-radius: 8px; padding: 16px 22px; margin: 0 0 14px; font-size: 1.04rem;
 }
 .statement p { margin: 0; }
-.statement.approach { border-left-color: var(--dvd); margin-bottom: 26px; }
+.statement.approach { border-left-color: var(--accent); margin-bottom: 26px; }
 
 .summary-box {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 4px solid var(--dvd);
+  border-left: 4px solid var(--accent);
   border-radius: 8px;
   padding: 18px 22px;
   font-size: 1.08rem;
@@ -208,9 +220,8 @@ p { margin: 0 0 18px; text-wrap: pretty; }
   width: 30px; height: 30px; border-radius: 50%;
   display: grid; place-items: center;
   font-family: var(--font-display); font-weight: 700; font-size: 0.95rem;
-  background: var(--dvd-soft); color: var(--dvd);
+  background: var(--accent-soft); color: var(--accent);
 }
-.steps li::before { background: var(--accent-soft); color: var(--accent-dark); }
 .idea-title, .step-title { font-weight: 700; display: block; }
 .step-title { display: inline; }
 
@@ -233,6 +244,7 @@ p { margin: 0 0 18px; text-wrap: pretty; }
 figure { margin: 0 0 26px; }
 figure img { width: 100%; }
 figure.narrow { max-width: 680px; margin-left: auto; margin-right: auto; }
+figure.narrow.smaller { max-width: 664px; }   /* the real-world plot: two panels and its y-axis title, set horizontally at the left */
 figcaption, .caption {
   margin: 12px auto 0;
   max-width: 46em;
@@ -314,6 +326,7 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 }
 .chip:hover { border-color: var(--text-3); color: var(--text); }
 .chip.is-active { background: var(--text); border-color: var(--text); color: #ffffff; }
+.chip:disabled { opacity: 0.38; cursor: default; pointer-events: none; }      /* no clip of that method for the task on show */
 .chip:focus-visible, .toggle:focus-visible, .copy:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .rollouts, .sweeps { margin: 30px 0 26px; }
@@ -375,7 +388,7 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 .footer {
   margin-top: 64px;
   padding: 28px 0 36px;
-  background: var(--surface);
+  background: var(--footer);
   border-top: 1px solid var(--border);
   font-size: 0.88rem;
   color: var(--text-3);
@@ -394,7 +407,111 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 /* ------------------------------ Explainer video, task clips ------------------------------ */
 
 .explainer { margin: 0 0 34px; }
-.explainer video { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #ffffff; }
+/* the explainer is part of the page, not a player: no frame, no controls, loops while on screen (click to pause).
+   Its steps are the dots at the top right: a click jumps to that step. */
+.explainer { margin: 0 0 8px; }
+.explainer-stage { position: relative; }
+.explainer video { width: 100%; border: 0; background: #ffffff; cursor: pointer; }
+.scene-dots { position: absolute; top: 5.4%; right: 4.4%; display: flex; gap: 6px; }
+.scene-dots button {
+  width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center;
+}
+.scene-dots button::before {
+  content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); transition: transform 0.15s ease, background 0.15s ease;
+}
+.scene-dots button:hover::before { background: var(--text-3); transform: scale(1.25); }
+.scene-dots button.is-active::before { background: var(--accent); transform: scale(1.3); }
+.scene-dots button:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-radius: 50%; }
+@media (max-width: 600px) { .scene-dots { gap: 0; } .scene-dots button { width: 16px; height: 16px; } .scene-dots button::before { width: 7px; height: 7px; } }
+
+/* labelled rows of buttons (task, view): the label column is right-aligned, the buttons start on one line */
+.ctl-grid { display: grid; grid-template-columns: max-content minmax(0, max-content); justify-content: center; align-items: center; gap: 10px 18px; margin: 0 0 18px; }
+.ctl-grid .ctl-label {
+  font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-3); text-align: right;
+}
+.ctl-grid .ctl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 640px) {
+  .ctl-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .ctl-grid .ctl-label { text-align: left; margin-top: 8px; }
+}
+/* a rollout block has two views: the rollout clips, and the dynamics model's DINOv2 feature view of the same task */
+.rollouts [data-view-pane][hidden] { display: none; }
+/* switching the view: the old one fades out, the block glides to the new height, the new one fades in */
+.rollouts .view-stage { overflow: hidden; transition: height 0.36s ease; }
+.rollouts [data-view-pane] { transition: opacity 0.2s ease; }
+.rollouts [data-view-pane].is-fading { opacity: 0; }
+/* a task with one rollout in place of the three-policy clip: its 864x432 video is as tall as the 1376x448 one */
+.rollouts .when-solo { display: none; }
+.rollouts .when-overlay { display: none; }                                /* the clip with the action sampling drawn in */
+.rollouts.is-overlay .when-overlay { display: inline; }
+.rollouts.is-overlay .when-plain { display: none; }
+.rollouts[data-method="dsrl"] .only-dicerl, .rollouts:not([data-method="dsrl"]) .only-dsrl { display: none; }   /* the overlay's caption per method */
+.rollouts.is-solo .when-solo { display: inline; }
+.rollouts.is-solo .when-trio { display: none; }
+.rollouts.is-solo [data-view-pane="rollout"] video { display: block; width: 65.2%; margin: 0 auto; }
+
+/* the narrated overview video: a player with controls, since it has sound */
+.paper-video { margin: 26px 0 0; }
+.paper-video video { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #ffffff; }
+
+/* Direct-Q and DVD side by side as a drawing of the structure, then the core formulation as a short list */
+.qdvd { margin: 6px auto 14px; max-width: 840px; overflow-x: auto; }
+.qdvd svg { display: block; width: 100%; height: auto; min-width: 560px; }
+/* the diagram explains itself without words: under it only where its numbers come from */
+.qdvd .source { margin: 2px auto 0; max-width: none; font-size: 0.82rem; color: var(--text-3); }
+.qdvd .lbl { font-family: var(--font-display); font-weight: 700; font-size: 16px; fill: var(--text); }
+.qdvd .box { font-family: var(--font-display); font-weight: 500; font-size: 15.5px; fill: var(--text); }
+.qdvd .note { font-family: var(--font-body); fill: var(--text-3); }
+.qdvd .mi { font-family: KaTeX_Math, 'Latin Modern Math', 'STIX Two Math', 'Times New Roman', serif; font-style: italic; }
+.qdvd .mr { font-family: KaTeX_Main, 'Latin Modern Roman', 'Times New Roman', serif; }
+.qdvd .mb { font-family: KaTeX_Main, 'Latin Modern Roman', 'Times New Roman', serif; font-weight: 700; }
+.step-grid {
+  display: grid; grid-template-columns: max-content minmax(0, auto); justify-content: center; column-gap: 0.6em; row-gap: 0.3em;
+  margin: 0 auto 40px; max-width: 760px;
+}
+.step-grid dt { font-weight: 700; color: var(--text); text-align: right; }
+.step-grid dt::after { content: ":"; }
+.step-grid dd { margin: 0; }
+/* the core formulation under the main figure: four numbered parts in the order and with the names of the paper's Approach section
+   (3.2 to 3.5). The title is left-aligned, the equation is a centred display equation, and the description is at most two
+   sentences in the text style of the abstract (the user's wishes, 2026-12-29). Plain text: no hover. */
+.eq-blocks { margin: 22px 0 0; }
+.eq-block { margin: 0; padding: 22px 0 26px; border-top: 1px solid var(--border); }          /* a rule and room between the parts, as between the questions */
+.eq-block:last-child { padding-bottom: 4px; }
+.eq-block h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; color: var(--text); text-align: left; }
+.eq-block h4 .eq-num { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--text); color: #fff; font-size: 0.8em; font-weight: 700; }
+.eq-block .eq { margin: 6px 0 12px; text-align: center; overflow-x: auto; overflow-y: hidden; }
+.eq-block .eq .katex { font-size: 1.18em; }
+.eq-block .why { margin: 0; text-align: justify; hyphens: auto; }
+.method-svg .hit { cursor: default; }                                    /* hover only: nothing to click */
+/* part 2 of the core formulation: the equation on the left, and beside it one small flow chart (tools/build_dyn_svg.py) of an
+   example from a held-out Threading-D0 rollout: camera image, frozen DINOv2 encoder, feature map, the dynamics model with its two
+   inputs, the feature map it predicts one chunk ahead, and the actual map at that time. Same boxes and arrowheads as part 4. */
+.eq-side { display: grid; grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr); align-items: center; column-gap: 22px; margin: 8px 0 14px; }
+.eq-side .eq { margin: 6px 0; }
+.dyn-flow { margin: 0; }
+.dyn-flow svg { display: block; width: 100%; height: auto; }
+.dyn-flow .mi { font-family: KaTeX_Math, 'Latin Modern Math', 'STIX Two Math', 'Times New Roman', serif; font-style: italic; }
+.dyn-flow .mr { font-family: KaTeX_Main, 'Latin Modern Roman', 'Times New Roman', serif; }
+.dyn-flow .mb { font-family: KaTeX_Main, 'Latin Modern Roman', 'Times New Roman', serif; font-weight: 700; }
+.dyn-flow .lab { font-family: var(--font-display); font-weight: 700; }
+.dyn-flow image.px { image-rendering: crisp-edges; image-rendering: pixelated; }        /* 14 x 14 patch maps: keep the patches sharp */
+@media (max-width: 860px) { .eq-side { grid-template-columns: minmax(0, 1fr); row-gap: 10px; } }
+/* part 4 of the core formulation: the equation on the left, and beside it DICE-RL and DSRL side by side as two very small
+   diagrams (tools/build_refine_svg.py). Grey box: frozen. Dark outline: trained. Pink: the dynamics-value score. Dashed: its gradient. */
+.refine-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 20px; }
+.refine-pair figure { margin: 0; }
+.refine-pair svg { display: block; width: 100%; height: auto; }
+.refine-pair figcaption { margin-top: 2px; text-align: center; font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; color: var(--text); }
+.refine-pair figcaption .note { display: block; font-size: 0.74rem; font-weight: 400; color: var(--text-3); }   /* what is executed: DICE-RL ranks 16 samples with the same value */
+.refine-pair .mi { font-family: KaTeX_Math, 'Latin Modern Math', 'STIX Two Math', 'Times New Roman', serif; font-style: italic; }
+.refine-pair .mr { font-family: KaTeX_Main, 'Latin Modern Roman', 'Times New Roman', serif; }
+.refine-pair .mb { font-family: KaTeX_Main, 'Latin Modern Roman', 'Times New Roman', serif; font-weight: 700; }
+@media (max-width: 520px) { .refine-pair { grid-template-columns: minmax(0, 1fr); row-gap: 8px; } }
+/* the experimental setup in three short lines: smaller than the results it introduces */
+.step-grid.setup { margin: 14px auto 6px; max-width: 800px; font-size: 0.9rem; line-height: 1.5; color: var(--text-2); row-gap: 0.2em; }
+.katex { font-size: 1.08em; }
 
 .task-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 14px; margin: 0 0 12px; }
 .grid-label {
@@ -419,6 +536,11 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 
 .method-inline { border-radius: 12px; }
 .method-svg { display: block; width: 100%; height: auto; }
+/* one caption under each block of the method figure: the columns follow the two blocks of the drawing
+   (Initialization ends at 56.8% of the width, Online RL starts at 57.3%) */
+.method-figure .split-caption { display: grid; grid-template-columns: 56.8fr 42.7fr; column-gap: 0.5%; max-width: none; margin-left: 0; margin-right: 0; text-align: center; }
+.method-figure .split-caption span { display: block; padding: 0 5%; text-wrap: balance; }
+@media (max-width: 700px) { .method-figure .split-caption { grid-template-columns: 1fr; row-gap: 8px; } }
 .method-svg [data-part] { transition: opacity 0.18s ease; }
 .method-svg .hit { cursor: pointer; outline: none; }
 .method-svg[data-active] [data-part] { opacity: 0.16; }
@@ -488,16 +610,30 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 .bars .axis { stroke: var(--border-strong); stroke-width: 1; }
 .bars .tick, .bars .group { fill: var(--text-2); font-family: var(--font-body); font-size: 12px; }
 .bars .group { fill: var(--text); font-size: 13px; }
-.bars .value { fill: var(--text); font-family: var(--font-body); font-size: 11px; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 0.4s ease; }
-.bars .bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.bars .value { fill: var(--text); font-family: var(--font-body); font-size: 11px; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 0.4s ease, fill-opacity 0.18s ease, stroke-opacity 0.18s ease; }
+.bars .bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.18s ease; }
+/* hovering a bar or a legend entry: that series stays, the other series fade (main.js sets has-focus and is-on) */
+.bars.has-focus .bar:not(.is-on) { opacity: 0.55; }
+.bars.has-focus .bar-foot:not(.is-on) { opacity: 0; }   /* the square foot overlaps its bar: faded together they would show as a darker strip */
+.bars.has-focus .value[data-series]:not(.is-on) { fill-opacity: 0.55; stroke-opacity: 0.55; }
 .bars.is-grown .bar { transform: scaleY(1); }
 .bars.is-grown .value { opacity: 1; }
 .bars.no-transition .bar, .bars.no-transition .value { transition: none; }
 .bars .whisker { stroke: var(--text); stroke-width: 1.2; fill: none; }
 .bars .refline { stroke: var(--text-3); stroke-width: 1.2; stroke-dasharray: 2 4; }
 .bars .group.strong { font-weight: 700; }
+/* dot plot ("type":"dots"): a marker and its interval in the series colour */
+.bars .mark { opacity: 0; transition: opacity 0.4s ease, fill-opacity 0.18s ease, stroke-opacity 0.18s ease; }
+.bars .mark.ci { fill: none; stroke-width: 1.6; }
+.bars.is-grown .mark { opacity: 1; }
+.bars.has-focus .mark:not(.is-on) { fill-opacity: 0.35; stroke-opacity: 0.35; }
+.bars.no-transition .mark { transition: none; }
 .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 0 0 8px; font-size: 0.88rem; color: var(--text-2); }
+.legend span { cursor: default; transition: opacity 0.18s ease; }
+.legend.has-focus span:not(.is-on) { opacity: 0.6; }
 .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; background: var(--c); }
+.legend span.mk-dot::before { border-radius: 50%; }
+.legend span.mk-tri::before { border-radius: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 
 .rollouts video.framed { border: 1px solid var(--border); }
 .replay {
@@ -515,9 +651,9 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 
 .replay-row { display: flex; justify-content: center; margin: 8px 0 0; }
 
-/* references to outside work: text colour, thin underline that turns pink on hover */
+/* references to outside work: text colour, thin underline that turns navy on hover */
 a.ref { color: inherit; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
-a.ref:hover { color: var(--dvd); text-decoration-color: var(--dvd); }
+a.ref:hover { color: var(--accent); text-decoration-color: var(--accent); }
 
 /* two still pictures side by side (ID and OOD starts) */
 .clip-pair.stills { max-width: 760px; margin: 0 auto 10px; }
@@ -530,9 +666,32 @@ a.ref:hover { color: var(--dvd); text-decoration-color: var(--dvd); }
 .glance .panel > p { margin: 0 0 10px; font-size: 0.95rem; }
 .glance .panel .caption { text-align: center; }
 @media (max-width: 760px) { .glance { grid-template-columns: 1fr; } }
+/* two panels side by side, the left one narrow: a chart with few groups next to one with many */
+@media (min-width: 761px) { .glance.lean { grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr); } }
+/* question 4: the pretraining objective next to the result. The target y is what differs between the three initializations. */
+.equation { margin: 0 0 12px; overflow-x: auto; overflow-y: hidden; }
+.equation .katex-display { margin: 0; }
+/* the two terms of the value-initialization objective explain themselves on hover (their classes come from \htmlClass in the TeX source) */
+.glance.vinit .equation { margin-bottom: 6px; }
+.equation .term-obs, .equation .term-pred { transition: opacity 0.18s ease; }
+.equation.has-focus .term-obs:not(.is-on), .equation.has-focus .term-pred:not(.is-on) { opacity: 0.3; }
+.term-info { margin: 0 auto 12px; max-width: 30em; min-height: 3em; font-size: 0.88rem; line-height: 1.5; color: var(--text-2); text-align: center; text-wrap: balance; }
+.term-info [hidden] { display: none; }
+.term-info [data-term="hint"] { color: var(--text-3); }
+/* question 4 has no boxes: the objective and the chart sit on the page background, centred in their halves */
+.glance.vinit { column-gap: 36px; align-items: center; }
+.glance.vinit .panel { background: none; border: 0; border-radius: 0; padding: 0; text-align: center; }
+/* the three targets: one line each, left-aligned, the list as a whole centred under the equation. No hover. */
+.glance.vinit .variants { gap: 5px; width: max-content; max-width: 100%; margin: 0 auto; text-align: left; }
+.glance.vinit .variants li { white-space: nowrap; cursor: auto; }
+@media (max-width: 520px) { .glance.vinit .variants li { white-space: normal; } }
+.variants { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; font-size: 0.93rem; }
+.variants li { position: relative; padding-left: 20px; cursor: default; transition: opacity 0.18s ease; }
+.variants li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
+.variants.has-focus li:not(.is-on) { opacity: 0.6; }
 details.more { border: 1px solid var(--border); border-radius: 10px; padding: 0 18px; margin: 0 0 12px; }
 details.more > summary { cursor: pointer; padding: 12px 0; font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
-details.more > summary:hover { color: var(--dvd); }
+details.more > summary:hover { color: var(--accent); }
 details.more[open] { padding-bottom: 14px; }
 
 /* simulation tasks: MimicGen (four) and ManiSkill3 (one) in one row, each under its benchmark name */
@@ -545,4 +704,67 @@ details.more[open] { padding-bottom: 14px; }
 @media (max-width: 760px) {
   .task-grid5 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 12px; }
   .task-grid5 .grid-label { grid-row: auto; grid-column: 1 / -1; margin-bottom: 0; }
+}
+
+/* ------------------------ Method demonstration: formulas left, illustration right ------------------------ */
+.mdemo { margin: 4px 0 40px; }
+.mdemo-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.mdemo-step { display: grid; grid-template-columns: minmax(0, 322px) minmax(0, 584px); grid-template-rows: auto 1fr; justify-content: space-between; align-items: center; column-gap: 14px; }
+.mdemo-step + .mdemo-step { margin-top: 34px; }
+/* the title of a step: across the top of the step, above the formulas and the picture */
+.mdemo-title { grid-column: 1 / -1; align-self: start; display: flex; align-items: center; justify-content: center; gap: 11px; margin: 0 0 18px; font-family: var(--font-display); font-size: 1.34rem; font-weight: 700; line-height: 1.25; color: var(--text); text-align: center; }
+.mdemo-title span { flex: none; display: inline-grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; background: var(--accent); color: #ffffff; font-size: 0.95rem; }
+.mdemo-math p { margin: 0 0 6px; color: var(--text); }
+.mdemo-math small { margin-left: 0.5em; font-size: 0.8rem; color: var(--text-3); white-space: nowrap; }
+.mdemo-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* rows: a line that says what the rows are, a sentence under every figure, and room between the rows */
+.mdemo-lead { margin: 0 auto 34px; max-width: 800px; text-align: center; color: var(--text-2); text-wrap: balance; }
+.mdemo-note { grid-column: 1 / -1; margin: 14px auto 0; max-width: 800px; font-size: 0.96rem; line-height: 1.6; color: var(--text-2); text-align: center; text-wrap: pretty; }
+.mdemo[data-rows] .mdemo-step + .mdemo-step { margin-top: 40px; padding-top: 36px; border-top: 1px solid var(--border); }
+.mdemo[data-rows] .mdemo-source { margin-top: 26px; }
+.mdemo-step.is-waiting > * { opacity: 0; }                              /* a row is built up when it comes into view (main.js) */
+.mdemo[data-rows] .mdemo-art { cursor: pointer; }                       /* a click builds the picture up again */
+@media print { .mdemo-step.is-waiting > * { opacity: 1; } }
+.mdemo-source { margin: 14px 0 0; font-size: 0.82rem; line-height: 1.5; color: var(--text-3); text-align: center; text-wrap: balance; }
+.mdemo .note { font-family: var(--font-body); margin: 0; }
+.mdemo .mi { font-family: KaTeX_Math, 'Latin Modern Math', 'STIX Two Math', 'Times New Roman', serif; font-style: italic; }
+.mdemo .mr { font-family: KaTeX_Main, 'Latin Modern Roman', 'Times New Roman', serif; }
+.mdemo .mb { font-family: KaTeX_Main, 'Latin Modern Roman', 'Times New Roman', serif; font-weight: 700; }
+@media (max-width: 820px) {
+  .mdemo-step { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: start; row-gap: 8px; }
+  .mdemo-step + .mdemo-step { margin-top: 30px; }
+  .mdemo-title { margin-bottom: 8px; font-size: 1.16rem; }
+}
+/* One step at a time (main.js adds .is-stepper). The steps share one grid cell, so the stage keeps the height of the tallest. */
+.mdemo.is-stepper .mdemo-stage { position: relative; display: grid; align-items: stretch; touch-action: pan-y; }   /* stretch: every title at the same height */
+.mdemo.is-stepper .mdemo-step { grid-area: 1 / 1; margin-top: 0; visibility: hidden; }
+.mdemo.is-stepper .mdemo-step.is-active, .mdemo.is-stepper .mdemo-step.is-leaving { visibility: visible; }
+.mdemo.is-stepper .mdemo-step.is-leaving { pointer-events: none; }
+.mdemo.is-stepper .mdemo-step.is-leaving .mdemo-math { visibility: hidden; }
+.mdemo.is-waiting .mdemo-step.is-active { opacity: 0; }                  /* the first step builds up when it is first seen */
+/* parts that main.js moves from their place in the previous step: formula tokens, keyed parts of the picture, their fading copies */
+.mdemo [class*="mk-"] { display: inline-block; }
+.mdemo-art svg [data-k] rect, .mdemo-art svg rect[data-k] { vector-effect: non-scaling-stroke; }
+.mdemo-ghost { position: absolute; left: 0; top: 0; margin: 0; pointer-events: none; white-space: nowrap; }
+/* the pointer under the stage */
+@keyframes mdemo-fill { from { width: 0; } to { width: 100%; } }
+.mdemo-nav { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 16px 0 0; padding-left: 40px; }   /* the padding balances the play button, so the dots stay centred */
+.mdemo-play { margin-left: 6px; }
+.mdemo-dot { display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 4px; border: 0; background: none; cursor: pointer; }
+.mdemo-dot i { display: block; width: 9px; height: 9px; border-radius: 999px; background: var(--border-strong); overflow: hidden; transition: width 0.3s ease, background-color 0.2s ease; }
+.mdemo-dot:hover i { background: var(--text-3); }
+.mdemo-dot.is-active i { width: 40px; background: #c9d6e6; }
+.mdemo-dot b { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--accent); }
+.mdemo-dot.is-active b { width: 100%; }
+.mdemo.is-auto .mdemo-dot.is-active b { animation: mdemo-fill 7s linear both; }      /* how long a step stays */
+.mdemo.is-auto.is-held .mdemo-dot.is-active b { animation-play-state: paused; }
+.mdemo-arrow { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--text-3); cursor: pointer; }
+.mdemo-arrow:hover { color: var(--accent); background: var(--accent-soft); }
+.mdemo-arrow svg { width: 16px; height: 16px; }
+.mdemo-dot:focus-visible i, .mdemo-arrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media print {
+  .mdemo.is-stepper .mdemo-stage { display: block; }
+  .mdemo.is-stepper .mdemo-step { visibility: visible; }
+  .mdemo.is-stepper .mdemo-step + .mdemo-step { margin-top: 34px; }
+  .mdemo-nav { display: none; }
 }
