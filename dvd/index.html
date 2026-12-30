@@ -678,7 +678,7 @@
             <span><span class="dot dvd"></span><span data-method-name>DICE-RL</span>+DVD (ours)</span>
           </div>
           <div class="overlay-legend when-overlay">
-            <span><i class="ln grey"></i><span class="only-dicerl">16 base action proposals</span><span class="only-dsrl">16 random noises → base actions</span></span>
+            <span class="only-dicerl"><i class="ln grey"></i>16 base action proposals</span>
             <span><i class="ln base"></i><span class="only-dicerl">base action, executed</span><span class="only-dsrl">random noise → executed action</span></span>
             <span class="only-dicerl"><i class="ln q"></i><i class="ln dvd"></i>base + residual action, executed</span>
             <span class="only-dsrl"><i class="ln q"></i><i class="ln dvd"></i>noise chosen by DSRL → executed action</span>
@@ -687,7 +687,7 @@
             <span class="when-trio when-plain"><strong>Three policies on the same evaluation scene.</strong> Scenes chosen where <span data-method-name>DICE-RL</span>+DVD succeeds and the other two fail.</span>
             <span class="when-overlay"><strong>The same scene with the action sampling drawn in.</strong> The clip pauses at every decision.
               <span class="only-dicerl">Of the 16 proposals, the one the evaluator ranks first is corrected by the residual policy and executed. A line is the gripper path an action chunk commands, enlarged 4×.</span>
-              <span class="only-dsrl">An action chunk is drawn as 8 points, the gripper positions it commands, enlarged 4×. The points start as noise, which the base policy denoises, and for the executed chunk the DSRL policy chose that noise.</span></span>
+              <span class="only-dsrl">An action chunk is drawn as 8 points, the gripper positions it commands, enlarged 4×. The points start as the noise the DSRL policy chose (random noise for the base policy), which the base policy denoises into the executed chunk.</span></span>
             <span class="when-solo"><strong>One base-policy rollout,</strong> seen by both cameras.</span>
           </p>
         </div>
