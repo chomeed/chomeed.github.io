@@ -695,8 +695,11 @@ a.ref:hover { color: var(--accent); text-decoration-color: var(--accent); }
 .glance.vinit .equation { margin-bottom: 6px; }
 .equation .term-obs, .equation .term-pred { transition: opacity 0.18s ease; }
 .equation.has-focus .term-obs:not(.is-on), .equation.has-focus .term-pred:not(.is-on) { opacity: 0.3; }
-.term-info { margin: 0 auto 12px; max-width: 30em; min-height: 3em; font-size: 0.88rem; line-height: 1.5; color: var(--text-2); text-align: center; text-wrap: balance; }
-.term-info [hidden] { display: none; }
+/* The notes are stacked in one cell and only hidden from view, so the line is always as tall as its longest note at any width:
+   hovering a term must not move the layout (the user, 2026-12-30). */
+.term-info { display: grid; margin: 0 auto 12px; max-width: 30em; font-size: 0.88rem; line-height: 1.5; color: var(--text-2); text-align: center; text-wrap: balance; }
+.term-info > span { grid-area: 1 / 1; }
+.term-info [hidden] { display: block; visibility: hidden; }
 .term-info [data-term="hint"] { color: var(--text-3); }
 /* question 4 has no boxes: the objective and the chart sit on the page background, centred in their halves */
 .glance.vinit { column-gap: 36px; align-items: center; }
