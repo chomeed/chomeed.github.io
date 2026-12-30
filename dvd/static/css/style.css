@@ -453,6 +453,15 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 .rollouts.is-overlay .when-overlay { display: inline; }
 .rollouts.is-overlay .when-plain { display: none; }
 .rollouts[data-method="dsrl"] .only-dicerl, .rollouts:not([data-method="dsrl"]) .only-dsrl { display: none; }   /* the overlay's caption per method */
+/* the lines of the action-sampling overlay, named under the three panel labels (the overlay's own colours) */
+.rollouts.is-overlay .overlay-legend { display: flex; }
+.overlay-legend { justify-content: center; flex-wrap: wrap; gap: 4px 26px; margin: 10px 0 0; font-family: var(--font-display); font-size: 0.86rem; color: var(--text-2); }
+.overlay-legend .ln { display: inline-block; width: 24px; border-top: 3px solid; border-radius: 2px; vertical-align: middle; margin-right: 7px; }
+.overlay-legend .ln.grey { border-top-width: 2px; border-color: rgba(90, 96, 106, 0.7); }
+.overlay-legend .ln.base { border-color: rgb(43, 47, 54); }
+.overlay-legend .ln.q { border-color: rgb(74, 111, 207); margin-right: 4px; }
+.overlay-legend .ln.dvd { border-color: rgb(201, 53, 101); }
+.rollouts.is-overlay[data-method="dsrl"] .overlay-legend .only-dicerl, .rollouts.is-overlay:not([data-method="dsrl"]) .overlay-legend .only-dsrl { display: none; }
 .rollouts.is-solo .when-solo { display: inline; }
 .rollouts.is-solo .when-trio { display: none; }
 .rollouts.is-solo [data-view-pane="rollout"] video { display: block; width: 65.2%; margin: 0 auto; }

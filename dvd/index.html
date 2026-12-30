@@ -645,11 +645,11 @@
         <div class="ctl-grid">
           <span class="ctl-label" id="sim-roll-task">Task</span>
           <div class="ctl-chips" role="group" aria-labelledby="sim-roll-task">
-            <button class="chip is-active" type="button" aria-pressed="true" data-player="rollout-video" data-base="static/videos/rollout_square_d0" data-base-dsrl="static/videos/rollout_square_d0_dsrl" data-feat="static/videos/dino_square_d0" data-size="1376x448">Square-D0</button>
+            <button class="chip is-active" type="button" aria-pressed="true" data-player="rollout-video" data-base="static/videos/rollout_square_d0" data-base-bon="static/videos/rollout_square_d0_bon" data-base-dsrl="static/videos/rollout_square_d0_dsrl" data-feat="static/videos/dino_square_d0" data-size="1376x448">Square-D0</button>
             <button class="chip" type="button" aria-pressed="false" data-player="rollout-video" data-base="static/videos/rollout_square_d1" data-base-bon="static/videos/rollout_square_d1_bon" data-base-dsrl="static/videos/rollout_square_d1_dsrl" data-feat="static/videos/dino_square_d1" data-size="1376x448">Square-D1</button>
-            <button class="chip" type="button" aria-pressed="false" data-player="rollout-video" data-base="static/videos/rollout_hammer_cleanup_d1" data-base-dsrl="static/videos/rollout_hammer_cleanup_d1_dsrl" data-feat="static/videos/dino_hammer_cleanup_d1" data-size="1376x448">HammerCleanup-D1</button>
-            <button class="chip" type="button" aria-pressed="false" data-player="rollout-video" data-base="static/videos/rollout_threading_d0" data-base-dsrl="static/videos/rollout_threading_d0_dsrl" data-feat="static/videos/dino_threading_d0" data-size="1376x448">Threading-D0</button>
-            <button class="chip" type="button" aria-pressed="false" data-player="rollout-video" data-base="static/videos/rollout_lift_peg_upright" data-feat="static/videos/dino_lift_peg_upright" data-size="1376x448">LiftPegUpright</button>
+            <button class="chip" type="button" aria-pressed="false" data-player="rollout-video" data-base="static/videos/rollout_hammer_cleanup_d1" data-base-bon="static/videos/rollout_hammer_cleanup_d1_bon" data-base-dsrl="static/videos/rollout_hammer_cleanup_d1_dsrl" data-feat="static/videos/dino_hammer_cleanup_d1" data-size="1376x448">HammerCleanup-D1</button>
+            <button class="chip" type="button" aria-pressed="false" data-player="rollout-video" data-base="static/videos/rollout_threading_d0" data-base-bon="static/videos/rollout_threading_d0_bon" data-base-dsrl="static/videos/rollout_threading_d0_dsrl" data-feat="static/videos/dino_threading_d0" data-size="1376x448">Threading-D0</button>
+            <button class="chip" type="button" aria-pressed="false" data-player="rollout-video" data-base="static/videos/rollout_lift_peg_upright" data-base-bon="static/videos/rollout_lift_peg_upright_bon" data-feat="static/videos/dino_lift_peg_upright" data-size="1376x448">LiftPegUpright</button>
           </div>
           <span class="ctl-label" id="sim-roll-method">Method</span>
           <div class="ctl-chips" role="group" aria-labelledby="sim-roll-method">
@@ -677,12 +677,18 @@
             <span><span class="dot q"></span><span data-method-name>DICE-RL</span>+Q</span>
             <span><span class="dot dvd"></span><span data-method-name>DICE-RL</span>+DVD (ours)</span>
           </div>
+          <div class="overlay-legend when-overlay">
+            <span><i class="ln grey"></i><span class="only-dicerl">16 base action proposals</span><span class="only-dsrl">16 base actions from random noise</span></span>
+            <span><i class="ln base"></i>base action, executed</span>
+            <span class="only-dicerl"><i class="ln q"></i><i class="ln dvd"></i>base + residual action, executed</span>
+            <span class="only-dsrl"><i class="ln q"></i><i class="ln dvd"></i>base action from the chosen noise, executed</span>
+          </div>
           <p class="caption">
             <span class="when-trio when-plain"><strong>Three policies on the same evaluation scene.</strong> Scenes chosen where <span data-method-name>DICE-RL</span>+DVD succeeds and the other two fail.</span>
             <span class="when-overlay"><strong>The same scene with the action sampling drawn in.</strong> The clip pauses at every decision.
-              <span class="only-dicerl">Grey: the 16 action chunks the base policy proposes there. Colour: the chunk that is executed, the candidate the evaluator ranks first.</span>
-              <span class="only-dsrl">Grey: 16 action chunks the base policy produces from random noise. Colour: the chunk it produces from the noise that DSRL chose, which is the one executed.</span>
-              A chunk is drawn as the gripper path it commands, enlarged 4×.</span>
+              <span class="only-dicerl">Of the 16 proposals, the one the evaluator ranks first is corrected by the residual policy and executed.</span>
+              <span class="only-dsrl">The DSRL policy chooses the noise that the base policy turns into the executed action.</span>
+              A line is the gripper path an action chunk commands, enlarged 4×.</span>
             <span class="when-solo"><strong>One base-policy rollout,</strong> seen by both cameras.</span>
           </p>
         </div>
