@@ -462,6 +462,12 @@ table.results td[rowspan] { background: var(--page) !important; vertical-align: 
 .overlay-legend .ln.q { border-color: rgb(74, 111, 207); margin-right: 4px; }
 .overlay-legend .ln.dvd { border-color: rgb(201, 53, 101); }
 .rollouts.is-overlay[data-method="dsrl"] .overlay-legend .only-dicerl, .rollouts.is-overlay:not([data-method="dsrl"]) .overlay-legend .only-dsrl { display: none; }
+/* DSRL draws points, so its legend marks are dots */
+.rollouts[data-method="dsrl"] .overlay-legend .ln { width: 9px; height: 9px; border: 0; border-radius: 50%; }
+.rollouts[data-method="dsrl"] .overlay-legend .ln.grey { width: 6px; height: 6px; background: rgba(90, 96, 106, 0.75); }
+.rollouts[data-method="dsrl"] .overlay-legend .ln.base { background: rgb(43, 47, 54); }
+.rollouts[data-method="dsrl"] .overlay-legend .ln.q { background: rgb(74, 111, 207); }
+.rollouts[data-method="dsrl"] .overlay-legend .ln.dvd { background: rgb(201, 53, 101); }
 .rollouts.is-solo .when-solo { display: inline; }
 .rollouts.is-solo .when-trio { display: none; }
 .rollouts.is-solo [data-view-pane="rollout"] video { display: block; width: 65.2%; margin: 0 auto; }
